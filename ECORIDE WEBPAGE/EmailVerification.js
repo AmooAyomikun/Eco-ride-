@@ -73,8 +73,8 @@ if (window.__otpScriptLoaded) {
       tokenInputs.forEach((input) => (input.value = ""));
       tokenInputs[0].focus();
     } catch (err) {
-      markOtpSent();
-      alert("A new code has been sent to your email.");
+      console.error("Failed to send OTP:", err);
+      alert("Couldn't send the code. Check your connection and try again.");
     } finally {
       isSendingOtp = false;
     }
