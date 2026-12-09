@@ -8,12 +8,14 @@ body {
 
 .sidebar {
   width: 260px !important;
-  padding: 24px 16px !important;
-  gap: 20px !important;
+  padding: 16px 14px !important;
+  gap: 8px !important;
   flex-shrink: 0;
   transition: transform 0.25s ease;
   height: 100vh !important;
-  overflow-y: auto !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
@@ -32,37 +34,44 @@ body {
 }
 
 .sidebar .logo {
-  margin-bottom: 30px !important;
-  padding-left: 14px !important;
+  margin-bottom: 10px !important;
+  padding-left: 10px !important;
+  flex-shrink: 0;
 }
 
 .sidebar .logo img {
-  width: 53px !important;
-  height: 53px !important;
+  width: 38px !important;
+  height: 38px !important;
 }
 
 .nav-menu {
   height: auto !important;
-  gap: 4px !important;
+  gap: 2px !important;
+  flex-shrink: 0;
 }
 
 .nav-menu a {
   width: 100% !important;
-  height: 44px !important;
-  padding: 16px !important;
-  gap: 4px !important;
-  font-size: 16px !important;
+  height: 38px !important;
+  padding: 8px 14px !important;
+  gap: 10px !important;
+  font-size: 14.5px !important;
   border-radius: 50px !important;
 }
 
 .support-container {
   margin-top: auto !important;
+  margin-bottom: 0 !important;
   width: 100% !important;
   height: auto !important;
   position: static !important;
   top: auto !important;
   left: auto !important;
+  padding: 12px !important;
+  border: 1px solid #e7ece9 !important;
+  border-radius: 12px !important;
   background-color: #fafafa !important;
+  flex-shrink: 0;
 }
 
 .support-card {
@@ -70,15 +79,31 @@ body {
   height: auto !important;
   position: static !important;
   padding: 0 !important;
+  border: none !important;
 }
 
 .support-card .headset {
-  margin-bottom: 20px !important;
+  width: 100% !important;
+  height: auto !important;
+  margin-bottom: 10px !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.support-card .headset .ph {
+  width: 34px !important;
+  height: 34px !important;
+  flex-shrink: 0 !important;
+  border: none !important;
+}
+
+.support-card span {
+  margin-bottom: 0 !important;
 }
 
 .btn-support {
-  padding: 10px 16px !important;
-  font-size: 16px !important;
+  padding: 8px 14px !important;
+  font-size: 13.5px !important;
 }
 
 .logout-btn {
@@ -86,11 +111,16 @@ body {
   top: auto !important;
   left: auto !important;
   width: 100% !important;
-  margin-top: auto !important;
+  height: auto !important;
+  margin-top: 8px !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  flex-shrink: 0;
 }
 
 .logout-btn a {
-  padding: 12px !important;
+  padding: 9px 12px !important;
   height: auto !important;
   border-radius: 12px !important;
   border: 1px solid #fee2e2 !important;
@@ -261,7 +291,8 @@ header {
   white-space: nowrap;
 }
 
-.top-header {
+.top-header,
+main > header {
   position: fixed !important;
   top: 0 !important;
   left: 260px !important;
@@ -271,6 +302,31 @@ header {
   padding: 16px 24px !important;
   border-bottom: 1px solid #e7ece9 !important;
   height: 82px !important;
+}
+
+.notif-panel,
+.admin-dropdown {
+  z-index: 200 !important;
+}
+
+/* Users page header + search alignment flush with table card edges */
+.section-header {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.table-section {
+  margin-top: -18px !important;
+}
+
+.table-section .table-container {
+  padding: 0 !important;
+}
+
+.see-all-container {
+  margin-top: -16px !important;
+  padding: 0 !important;
 }
 
 .top-tab {
@@ -567,9 +623,18 @@ header {
     padding: 18px 16px !important;
     gap: 10px !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
     z-index: 300 !important;
     transform: translateX(-100%);
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.14);
+  }
+
+  .top-header,
+  main > header {
+    left: 0 !important;
+    padding: 12px 14px !important;
+    height: auto !important;
+    min-height: 64px !important;
   }
 
   .sidebar.open {
@@ -839,12 +904,6 @@ header {
     padding: 16px !important;
   }
 
-  .section-header.first-section {
-    padding-top: 0 !important;
-    background: transparent !important;
-    border-bottom: none !important;
-  }
-
   .section-title h3 {
     font-size: 15px !important;
   }
@@ -857,10 +916,15 @@ header {
     width: 100% !important;
   }
 
-  .table-container {
+  .table-section {
     border-radius: 12px !important;
-    margin: 0 -16px !important;
+    margin-top: -12px !important;
+  }
+
+  .table-container {
+    margin: 0 !important;
     padding: 0 16px !important;
+    border-radius: 0 !important;
   }
 
   .feed-table th,

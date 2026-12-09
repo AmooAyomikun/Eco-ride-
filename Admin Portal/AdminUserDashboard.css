@@ -290,22 +290,20 @@ body {
     border: 1px solid #e7ece9;
     border-radius: 16px;
     overflow: hidden;
+    margin-top: -16px;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 16px;
     padding: 20px 24px;
-    border-bottom: 1px solid #e7ece9;
-    background: #fafafa;
 }
 
-.section-header.first-section {
-    padding-top: 0;
-    background: transparent;
-    border-bottom: none;
+.table-container {
+    overflow-x: auto;
+    padding: 0 24px;
 }
 
 .section-title h3 {
@@ -529,33 +527,6 @@ tbody tr:hover {
 .status.flagged-red {
     background-color: #EC2A3587;
     color: #ec2a35;
-}
-
-.actions {
-   color: #888;
-}
-
-.see-all-container {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 5px;
-}
-
-.btn-see-all {
-    background-color: #ffffff;
-    border: 0.5px solid #b2b3b3;
-    width: 144px;
-    height: 41px;
-    padding: 10px 16px;
-    border-radius: 50px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    margin-bottom: 10px;
-}
-
-.btn-see-all:hover {
-    background: #d1d2d1;
 }
 
 /* Device Optimization Handling Matrix */
