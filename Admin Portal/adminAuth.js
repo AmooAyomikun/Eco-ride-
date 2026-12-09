@@ -5,6 +5,19 @@
     return;
   }
 
+  try {
+    const rawUser = localStorage.getItem("ecoride_admin_user");
+    if (rawUser) {
+      const parsedUser = JSON.parse(rawUser);
+      if (parsedUser && parsedUser.role && parsedUser.role !== "PLATFORM_ADMIN") {
+        localStorage.removeItem("ecoride_admin_token");
+        localStorage.removeItem("ecoride_admin_user");
+        window.location.replace("AdminLogin.html?reason=role");
+        return;
+      }
+    }
+  } catch (e) {}
+
   function setupResponsiveShell() {
     const sidebar = document.querySelector(".sidebar");
     const topTab = document.querySelector(".top-tab") || document.querySelector(".top-header") || document.querySelector("main > header");

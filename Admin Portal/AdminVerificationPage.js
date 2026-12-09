@@ -51,6 +51,13 @@ function mapReviewStatus(raw) {
   return "pending";
 }
 
+function formatVerificationDate(raw) {
+  if (!raw) return "—";
+  const dt = new Date(raw);
+  if (Number.isNaN(dt.getTime())) return "—";
+  return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
 async function fetchVerificationQueues() {
   try {
     const [driversRes, vehiclesRes, inspectionsRes, corpRes] = await Promise.allSettled([
@@ -59,6 +66,16 @@ async function fetchVerificationQueues() {
       fetch(`${ADMIN_API_BASE}/admin/inspections`, { headers: getAdminHeaders(), credentials: "include" }),
       fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: "include" }),
     ]);
+
+    const unauthorized = [driversRes, vehiclesRes, inspectionsRes, corpRes].some(
+      (r) => r.status === "fulfilled" && (r.value.status === 401 || r.value.status === 403)
+    );
+    if (unauthorized) {
+      localStorage.removeItem("ecoride_admin_token");
+      localStorage.removeItem("ecoride_admin_user");
+      window.location.replace("AdminLogin.html?reason=unauthorized");
+      return;
+    }
 
     const extract = async (r) => {
       if (r.status !== "fulfilled" || !r.value.ok) return [];
@@ -75,13 +92,13 @@ async function fetchVerificationQueues() {
 
     const items = [
       ...drivers.map((d) => ({
-        id: d.id,
+        id: d.driverProfile?.id || d.id,
         kind: "drivers",
-        rideId: d.id ? String(d.id).slice(0, 8) : "DRV",
+        rideId: (d.driverProfile?.id || d.id) ? String(d.driverProfile?.id || d.id).slice(0, 8) : "DRV",
         driver: d.user?.fullName || d.fullName || d.user?.email || "Driver",
         document: "Driver Profile & Docs",
-        submitted: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : "—",
-        expiry: "—",
+        submitted: formatVerificationDate(d.createdAt),
+        expiry: formatVerificationDate(d.licenseExpiry || d.expiryDate),
         licenseId: d.licenseNumber || "Driver",
         status: mapReviewStatus(d.verificationStatus || d.status),
       })),
@@ -91,8 +108,8 @@ async function fetchVerificationQueues() {
         rideId: v.id ? String(v.id).slice(0, 8) : "VEH",
         driver: v.driver?.user?.fullName || v.ownerName || v.model || "Vehicle",
         document: `Vehicle (${v.make || ""} ${v.model || ""})`.trim(),
-        submitted: v.createdAt ? new Date(v.createdAt).toLocaleDateString() : "—",
-        expiry: "—",
+        submitted: formatVerificationDate(v.createdAt),
+        expiry: formatVerificationDate(v.insuranceExpiry || v.expiryDate),
         licenseId: v.plateNumber || "Vehicle",
         status: mapReviewStatus(v.verificationStatus || v.status),
       })),
@@ -102,8 +119,8 @@ async function fetchVerificationQueues() {
         rideId: ins.id ? String(ins.id).slice(0, 8) : "INS",
         driver: ins.driver?.user?.fullName || ins.vehicle?.plateNumber || "Inspection",
         document: "Vehicle Inspection",
-        submitted: ins.createdAt ? new Date(ins.createdAt).toLocaleDateString() : "—",
-        expiry: "—",
+        submitted: formatVerificationDate(ins.createdAt),
+        expiry: formatVerificationDate(ins.expiryDate),
         licenseId: ins.vehicle?.plateNumber || "Inspection",
         status: mapReviewStatus(ins.status),
       })),
@@ -113,7 +130,7 @@ async function fetchVerificationQueues() {
         rideId: c.id ? String(c.id).slice(0, 8) : "CRP",
         driver: c.companyName || c.user?.email || "Corporate",
         document: "Corporate Documents",
-        submitted: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—",
+        submitted: formatVerificationDate(c.createdAt),
         expiry: "—",
         licenseId: c.rcNumber || "Corporate",
         status: mapReviewStatus(c.verificationStatus || c.status),
@@ -166,6 +183,90 @@ async function submitReviewDecision(kind, id, approve) {
   }
 }
 
+function openReviewModal(item) {
+  let modal = document.getElementById("verification-review-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "verification-review-modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:500;";
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:16px;border:1px solid #e7ece9;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 45px rgba(0,0,0,0.16);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h3 style="font-size:18px;font-weight:600;color:#111827;margin:0;">Verification Review</h3>
+          <button type="button" id="vrm-close" style="background:none;border:none;font-size:20px;color:#6b7280;cursor:pointer;">&times;</button>
+        </div>
+        <div id="vrm-body" style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:#374151;margin-bottom:20px;"></div>
+        <div id="vrm-actions" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    });
+    modal.querySelector("#vrm-close").addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+  }
+
+  const statusText = { pending: "Pending", confirmed: "Confirmed", denied: "Denied" }[item.status] || item.status;
+  document.getElementById("vrm-body").innerHTML = `
+    <div><strong>Reference:</strong> ${item.rideId}</div>
+    <div><strong>Name / Entity:</strong> ${item.driver}</div>
+    <div><strong>Document:</strong> ${item.document}</div>
+    <div><strong>License / ID:</strong> ${item.licenseId}</div>
+    <div><strong>Submitted:</strong> ${item.submitted}</div>
+    <div><strong>Status:</strong> ${statusText}</div>
+  `;
+
+  const actions = document.getElementById("vrm-actions");
+  actions.innerHTML = "";
+
+  if (item.kind === "drivers") {
+    const profileBtn = document.createElement("button");
+    profileBtn.type = "button";
+    profileBtn.textContent = "View Driver Details";
+    profileBtn.style.cssText = "padding:9px 14px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;color:#111827;font-size:13px;font-weight:600;cursor:pointer;margin-right:auto;";
+    profileBtn.addEventListener("click", () => {
+      window.location.href = `DriverDetail.html?id=${encodeURIComponent(item.id)}&name=${encodeURIComponent(item.driver)}`;
+    });
+    actions.appendChild(profileBtn);
+  }
+
+  if (item.status === "pending") {
+    const rejectBtn = document.createElement("button");
+    rejectBtn.type = "button";
+    rejectBtn.textContent = "Reject";
+    rejectBtn.style.cssText = "padding:9px 16px;border-radius:10px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:13px;font-weight:600;cursor:pointer;";
+    rejectBtn.addEventListener("click", async () => {
+      modal.style.display = "none";
+      await submitReviewDecision(item.kind, item.id, false);
+    });
+
+    const approveBtn = document.createElement("button");
+    approveBtn.type = "button";
+    approveBtn.textContent = "Approve";
+    approveBtn.style.cssText = "padding:9px 16px;border-radius:10px;border:none;background:#34a853;color:#fff;font-size:13px;font-weight:600;cursor:pointer;";
+    approveBtn.addEventListener("click", async () => {
+      modal.style.display = "none";
+      await submitReviewDecision(item.kind, item.id, true);
+    });
+
+    actions.appendChild(rejectBtn);
+    actions.appendChild(approveBtn);
+  } else {
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "Close";
+    closeBtn.style.cssText = "padding:9px 16px;border-radius:10px;border:1px solid #e5e7eb;background:#f9fafb;color:#374151;font-size:13px;font-weight:600;cursor:pointer;";
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+    actions.appendChild(closeBtn);
+  }
+
+  modal.style.display = "flex";
+}
+
 function renderTable() {
   const tbody = document.getElementById("verification-table-body");
   const filtered = state.activeFilter === "all"
@@ -180,40 +281,22 @@ function renderTable() {
   const statusClass = { pending: "status-badge-pending", confirmed: "status-badge-confirmed", denied: "status-badge-denied" };
   const statusLabel = { pending: "Pending", confirmed: "Confirmed", denied: "Denied" };
 
-  tbody.innerHTML = filtered.map((v) => `
-    <tr data-kind="${v.kind}" data-id="${v.id}" data-driver="${v.driver}">
-      <td>${v.rideId}</td>
-      <td><strong>${v.driver}</strong></td>
+  tbody.innerHTML = filtered.map((v, idx) => `
+    <tr data-index="${idx}" data-kind="${v.kind}" data-id="${v.id}" data-driver="${v.driver}" style="cursor:pointer;" title="Click to review verification">
+      <td><strong>${v.rideId}</strong></td>
+      <td>${v.driver}</td>
       <td>${v.document}</td>
       <td>${v.submitted}</td>
       <td>${v.expiry}</td>
       <td>${v.licenseId}</td>
-      <td>
-        <span class="${statusClass[v.status]}">${statusLabel[v.status]}</span>
-        ${v.status === "pending"
-          ? `<button type="button" class="verify-approve-btn" data-kind="${v.kind}" data-id="${v.id}" style="margin-left:6px;padding:3px 8px;font-size:11px;border:none;background:#16a34a;color:#fff;border-radius:6px;cursor:pointer;">Approve</button>
-             <button type="button" class="verify-reject-btn" data-kind="${v.kind}" data-id="${v.id}" style="margin-left:4px;padding:3px 8px;font-size:11px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;cursor:pointer;">Reject</button>`
-          : ""}
-      </td>
+      <td><span class="${statusClass[v.status]}">${statusLabel[v.status]}</span></td>
     </tr>
   `).join("");
 
-  tbody.querySelectorAll(".verify-approve-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      submitReviewDecision(btn.dataset.kind, btn.dataset.id, true);
-    });
-  });
-  tbody.querySelectorAll(".verify-reject-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      submitReviewDecision(btn.dataset.kind, btn.dataset.id, false);
-    });
-  });
-
-  tbody.querySelectorAll("tr[data-kind='drivers']").forEach((row) => {
+  tbody.querySelectorAll("tr[data-index]").forEach((row) => {
     row.addEventListener("click", () => {
-      window.location.href = `DriverDetail.html?id=${encodeURIComponent(row.dataset.id)}&name=${encodeURIComponent(row.dataset.driver)}`;
+      const item = filtered[Number(row.dataset.index)];
+      if (item) openReviewModal(item);
     });
   });
 }

@@ -16,6 +16,11 @@ errorBox.style.marginTop = "8px";
 errorBox.style.textAlign = "center";
 form.appendChild(errorBox);
 
+const loginReason = new URLSearchParams(window.location.search).get("reason");
+if (loginReason === "role" || loginReason === "unauthorized") {
+  errorBox.textContent = "Please sign in with a PLATFORM_ADMIN account to access the Admin Portal.";
+}
+
 if (showPasswordIcon && passwordInput) {
   showPasswordIcon.style.cursor = "pointer";
   showPasswordIcon.addEventListener("click", () => {

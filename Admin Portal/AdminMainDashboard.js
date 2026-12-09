@@ -101,21 +101,28 @@ const MOCK_USER_BREAKDOWN = [
       <tr data-index="${i}">
         <td>
           <div class="feed-desc">
-            <div><i class="ph-fill ${item.icon}"></i></div>
-            <div><strong>${item.title}</strong><br><small>${item.sub}</small></div>
+            <div><i class="ph-fill ${item.icon || "ph-bell"}"></i></div>
+            <div><strong>${item.title || "Platform Activity"}</strong><br><small>${item.sub || ""}</small></div>
           </div>
         </td>
-        <td><span class="badge purple-bg">${item.badge}</span></td>
+        <td><span class="badge purple-bg">${item.badge || "Update"}</span></td>
         <td>
-          <button class="feed-icon-btn" data-action="email" data-index="${i}" aria-label="Email"><i class="ph ph-envelope-simple"></i></button>
-          <button class="feed-icon-btn" data-action="notify" data-index="${i}" aria-label="Notify"><i class="ph ph-bell"></i></button>
-          <button class="feed-icon-btn" data-action="message" data-index="${i}" aria-label="Message"><i class="ph ph-chat-circle-dots"></i></button>
+          <div class="feed-actions">
+            <button class="feed-icon-btn" data-action="email" data-index="${i}" aria-label="Email"><i class="ph ph-envelope-simple"></i></button>
+            <button class="feed-icon-btn" data-action="notify" data-index="${i}" aria-label="Notify"><i class="ph ph-bell"></i></button>
+            <button class="feed-icon-btn" data-action="message" data-index="${i}" aria-label="Message"><i class="ph ph-chat-circle-dots"></i></button>
+          </div>
         </td>
-        <td><span class="status-lbl ${item.status}">${item.statusLabel}</span></td>
-        <td><small>${item.date}<br>${item.time}</small></td>
+        <td><span class="status-lbl ${item.status || "pending"}">${item.statusLabel || "Pending"}</span></td>
         <td>
-          <div class="img"><img src="Assets/Driver.jpg">
-          <strong class="name">${item.admin}</strong>
+          <div class="feed-date">
+            <span>${item.date || "—"}</span>
+            ${item.time ? `<span>${item.time}</span>` : ""}
+          </div>
+        </td>
+        <td>
+          <div class="img"><img src="${item.avatar || "Assets/Driver.jpg"}" alt="${item.admin || "Admin"}">
+          <strong class="name">${item.admin || "Admin"}</strong>
           </div>
         </td>
         <td><button class="feed-more-btn" data-index="${i}">•••</button></td>
@@ -157,7 +164,7 @@ const MOCK_USER_BREAKDOWN = [
         if (action === "view") {
           // Link to whichever existing admin page is actually relevant
           // to this feed item, rather than a generic placeholder.
-          window.location.href = item.linkTo;
+          if (item && item.linkTo) window.location.href = item.linkTo;
         } else if (action === "dismiss") {
           const row = document.querySelector(`#feed-table-body tr[data-index="${index}"]`);
           if (row) row.style.opacity = "0.4";
@@ -191,26 +198,44 @@ const MOCK_USER_BREAKDOWN = [
   function renderRevenueChart(data) {
     const container = document.getElementById("revenue-bar-chart");
     const tooltip = document.getElementById("bar-tooltip");
-    if (!Array.isArray(data) || data.length === 0) {
+    if (!container) return;
+
+    const normalized = Array.isArray(data)
+      ? data.map((d) => ({
+          label: String(d?.label ?? d?.day ?? d?.date ?? d?.month ?? d?.name ?? d?.period ?? "").trim(),
+          value: Number(d?.value ?? d?.revenue ?? d?.amount ?? d?.total ?? 0) || 0,
+        }))
+      : [];
+
+    const hasPositiveRevenue = normalized.some((d) => d.value > 0);
+    if (normalized.length === 0 || !hasPositiveRevenue) {
+      container.style.paddingLeft = "0";
       container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:140px;color:#6b7280;font-size:13px;">No revenue data recorded yet.</div>`;
       return;
     }
-    const maxValue = 500000; // matches the fixed y-axis scale (500k/300k/100k/0)
-  
-    data.forEach((d) => {
+    container.style.paddingLeft = "36px";
+
+    const maxValue = Math.max(500000, ...normalized.map((d) => d.value));
+    const topLabel = maxValue >= 1000 ? `${Math.round(maxValue / 1000)}k` : String(maxValue);
+    const midHigh = Math.round((maxValue * 0.6) / 1000) + "k";
+    const midLow = Math.round((maxValue * 0.2) / 1000) + "k";
+
+    container.innerHTML = `<div class="bar-y-axis"><span>${topLabel}</span><span>${midHigh}</span><span>${midLow}</span><span>0</span></div>`;
+
+    normalized.forEach((d) => {
       const col = document.createElement("div");
       col.className = "bar-container";
-      const heightPct = Math.round((d.value / maxValue) * 100);
+      const heightPct = d.value > 0 ? Math.max(Math.round((d.value / maxValue) * 100), 4) : 0;
       col.innerHTML = `<div class="bar" style="height: ${heightPct}%"></div><span>${d.label}</span>`;
-  
+
       col.addEventListener("mouseenter", () => {
-        tooltip.textContent = `${d.label}: $${d.value.toLocaleString()}`;
+        tooltip.textContent = `${d.label ? d.label + ": " : ""}₦${d.value.toLocaleString()}`;
         tooltip.classList.add("visible");
       });
       col.addEventListener("mouseleave", () => {
         tooltip.classList.remove("visible");
       });
-  
+
       container.appendChild(col);
     });
   }
@@ -255,6 +280,16 @@ const MOCK_USER_BREAKDOWN = [
         fetch(`${ADMIN_API_BASE}/admin/passengers`, { headers: getAdminHeaders(), credentials: "include" }),
         fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: "include" }),
       ]);
+
+      const unauthorized = [dashRes, usersRes, driversRes, passengersRes, corpRes].some(
+        (r) => r.status === "fulfilled" && (r.value.status === 401 || r.value.status === 403)
+      );
+      if (unauthorized) {
+        localStorage.removeItem("ecoride_admin_token");
+        localStorage.removeItem("ecoride_admin_user");
+        window.location.replace("AdminLogin.html?reason=unauthorized");
+        return;
+      }
 
       const extractList = async (r) => {
         if (r.status !== "fulfilled" || !r.value.ok) return [];
@@ -310,40 +345,70 @@ const MOCK_USER_BREAKDOWN = [
       if (listItems[1]) listItems[1].innerHTML = `<span class="dot light-yellow"></span> ${drivers.length} drivers`;
       if (listItems[2]) listItems[2].innerHTML = `<span class="dot gray-dot"></span> ${corporates.length} corporate`;
 
+      const donutEl = document.getElementById("donut-chart");
+      if (donutEl) {
+        const p = passengers.length;
+        const dr = drivers.length;
+        const c = corporates.length;
+        const sum = p + dr + c;
+        if (sum > 0) {
+          const pEnd = Math.round((p / sum) * 100);
+          const dEnd = Math.round(((p + dr) / sum) * 100);
+          donutEl.style.background = `conic-gradient(#f59e0b 0% ${pEnd}%, #fde047 ${pEnd}% ${dEnd}%, #9ca3af ${dEnd}% 100%)`;
+        } else {
+          donutEl.style.background = "#e5e7eb";
+        }
+      }
+
       setupDonutTooltip([
-        { label: "Passengers", value: passengers.length, color: "#f1c40f" },
-        { label: "Drivers", value: drivers.length, color: "#f39c12" },
-        { label: "Corporate", value: corporates.length, color: "#bdc3c7" },
+        { label: "Passengers", value: passengers.length, color: "#f59e0b" },
+        { label: "Drivers", value: drivers.length, color: "#fde047" },
+        { label: "Corporate", value: corporates.length, color: "#9ca3af" },
       ]);
 
       if (activityItems.length === 0) {
+        const formatFeedDate = (raw) => {
+          if (!raw) return { date: "—", time: "" };
+          const dt = new Date(raw);
+          if (Number.isNaN(dt.getTime())) return { date: "—", time: "" };
+          return {
+            date: dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+            time: dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+          };
+        };
         const pendingDrivers = drivers.filter((d) => String(d.verificationStatus || "").toUpperCase() === "PENDING").slice(0, 3);
         const pendingCorps = corporates.filter((c) => String(c.verificationStatus || "").toUpperCase() === "PENDING").slice(0, 3);
         activityItems = [
-          ...pendingDrivers.map((d) => ({
-            icon: "ph-car",
-            title: "Driver Verification Pending",
-            sub: d.user?.fullName || d.fullName || d.email || "Driver",
-            badge: "Driver",
-            status: "pending",
-            statusLabel: "Pending",
-            date: d.createdAt ? new Date(d.createdAt).toLocaleDateString() : "—",
-            time: "",
-            admin: "Admin",
-            linkTo: "AdminVerificationPage.html",
-          })),
-          ...pendingCorps.map((c) => ({
-            icon: "ph-buildings",
-            title: "Corporate Verification Pending",
-            sub: c.companyName || c.email || "Company",
-            badge: "Corporate",
-            status: "pending",
-            statusLabel: "Pending",
-            date: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—",
-            time: "",
-            admin: "Admin",
-            linkTo: "AdminVerificationPage.html",
-          })),
+          ...pendingDrivers.map((d) => {
+            const dt = formatFeedDate(d.createdAt);
+            return {
+              icon: "ph-car",
+              title: "Driver Verification Pending",
+              sub: d.user?.fullName || d.fullName || d.email || "Driver",
+              badge: "Driver",
+              status: "pending",
+              statusLabel: "Pending",
+              date: dt.date,
+              time: dt.time,
+              admin: "Admin User",
+              linkTo: "AdminVerificationPage.html",
+            };
+          }),
+          ...pendingCorps.map((c) => {
+            const dt = formatFeedDate(c.createdAt);
+            return {
+              icon: "ph-buildings",
+              title: "Corporate Verification Pending",
+              sub: c.companyName || c.email || "Company",
+              badge: "Corporate",
+              status: "pending",
+              statusLabel: "Pending",
+              date: dt.date,
+              time: dt.time,
+              admin: "Admin User",
+              linkTo: "AdminVerificationPage.html",
+            };
+          }),
         ];
       }
 

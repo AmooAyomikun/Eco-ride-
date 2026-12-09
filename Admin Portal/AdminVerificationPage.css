@@ -262,14 +262,9 @@ body {
   
 
 .body-all{
-    width: 991px;
-    height: 822px;
-    gap:16px;
-    position: absolute;
-    top: 94px;
-    left: 290px;
-    background-color: rd;
-    
+    width: 100%;
+    height: auto;
+    position: static;
 }
 .current-date {
     font-size: 14px;
@@ -335,10 +330,8 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    background:rgba(147, 199, 237, 0.64);
+    background: rgba(147, 199, 237, 0.35);
     color: #1484D8;
-
-    ;
 }
 .icon-wrapper-3 {
     width: 40px;
@@ -348,7 +341,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    background: rgba(52, 168, 83, 0.46);
+    background: rgba(52, 168, 83, 0.16);
     color: #34a853;
 }
 
@@ -360,7 +353,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    background: rgba(227, 54, 41, 0.69);
+    background: rgba(227, 54, 41, 0.15);
     color:#e33629;
 }
 .stat-trend-1{
@@ -389,24 +382,23 @@ body {
   
 .table-container {
     border-radius: 12px;
-    padding: 24px;
-    margin-left:20px;
-    margin-top: 30px;
+    padding: 0;
+    margin-left: 0;
+    margin-top: 8px;
 }
   
 .table-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 60px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
-   
 }
   
 .table-filters {
     display: flex;
     padding: 4px;
-    gap: 19px;
+    gap: 10px;
 }
   
 .filter-btn {
@@ -420,15 +412,13 @@ body {
 .filter-btn.active {
     background-color: #34a853;
     color: #ffffff;
-    width: 44px;
 }
   
  
 .responsive-table {
-    width: 976px;
-    height: 390px;
+    width: 100%;
+    height: auto;
     overflow-x: auto;
-    
 }
   
 table {
@@ -437,7 +427,7 @@ table {
     text-align: left;
     font-size: 14px;
     color: #757575;
-    border: 1px solid rgba(0,0,0,0.1);
+    border: none;
 }
   
 th {
@@ -456,7 +446,12 @@ td {
 }
 
 .responsive-table strong{
-    color: #000000;
+    color: #111827;
+}
+
+.table-responsive th:last-child,
+.table-responsive td:last-child {
+    text-align: center;
 }
 .responsive-table .text-muted{
     color: #757575;
@@ -472,42 +467,42 @@ td {
 
 .status-badge-pending {
     text-align: center;
-    height: 21px;
-    width: 77px;
-    background-color: rgba(117, 117, 117, 0.58);
-    padding: 4px 9px;
-    border-radius: 4px;
+    min-width: 78px;
+    background-color: #fef3c7;
+    padding: 4px 12px;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    display: inline-block;
-    color:#17191c;
-    border: 1px solid rgba(0, 0, 0, 0.05)
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #d97706;
 }
 .status-badge-confirmed {
-    height: 21px;
     text-align: center;
-    width: 77px;
-    background-color:rgba(52, 168, 83, 0.56);
-    padding: 4px 9px;
-    border-radius: 4px;
+    min-width: 78px;
+    background-color: #dcfce7;
+    padding: 4px 12px;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    display: inline-block;
-    color:#34a853;
-    border: 1px solid rgba(0, 0, 0, 0.05)
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #16a34a;
 }
 .status-badge-denied {
-    background-color:rgba(227, 54, 41, 0.58);
-    height: 21px;
+    background-color: #fee2e2;
     text-align: center;
-    width: 77px;
-    padding: 4px 9px;
-    border-radius: 4px;
+    min-width: 78px;
+    padding: 4px 12px;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    display: inline-block;
-    color:#EC2A35;
-    border: 1px solid rgba(0, 0, 0, 0.05)
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #dc2626;
 }
   
   

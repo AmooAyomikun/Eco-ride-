@@ -191,6 +191,7 @@ body {
     padding: 0;
     background-color: transparent;
     max-width: 100%;
+    flex-wrap: nowrap;
 }
 
 .top-header h2 {
@@ -201,7 +202,9 @@ body {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
 }
 
 .notification-bell {
@@ -330,7 +333,7 @@ body {
 .icon-wrapper-1 {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -341,7 +344,7 @@ body {
 .icon-wrapper-2 {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -352,7 +355,7 @@ body {
 .icon-wrapper-3 {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -363,7 +366,7 @@ body {
 .icon-wrapper-4 {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -375,6 +378,7 @@ body {
 .stat-trend-2 { font-size: 13px; font-weight: 500; color: #3b82f6; }
 .stat-trend-3 { font-size: 13px; font-weight: 500; color: #10b981; }
 .stat-trend-4 { font-size: 13px; font-weight: 500; color: #8b5cf6; }
+.stat-card .text-muted { color: #6b7280; font-weight: 400; }
 .analytics-grid {
     display: grid;
     grid-template-columns: 1fr 1.5fr;
@@ -438,14 +442,14 @@ body {
     flex-shrink: 0;
 }
 .dot.yellow { background: #f59e0b; }
-.dot.light-yellow { background: #fbbf24; }
+.dot.light-yellow { background: #fde047; }
 .dot.gray-dot { background: #9ca3af; }
 
 .donut-chart {
     width: 72px;
     height: 72px;
     border-radius: 50%;
-    background: conic-gradient(#f59e0b 0% 55%, #fbbf24 55% 85%, #9ca3af 85% 100%);
+    background: #e5e7eb;
     position: relative;
 }
 .donut-chart::after {
@@ -508,24 +512,23 @@ body {
 }
 
 .feed-section {
-    border-radius: 16px;
-    border: 1px solid #e7ece9;
-    background-color: #ffffff;
-    overflow: hidden;
+    background: transparent;
+    border: none;
 }
 
 .feed-section h4 {
     font-size: 16px;
     font-weight: 600;
     color: #111827;
-    padding: 20px 24px;
-    border-bottom: 1px solid #e7ece9;
+    padding: 0 0 12px 0;
     margin: 0;
-    background: #fafafa;
 }
 
-.table-responsive {
+.feed-section .table-responsive {
     overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid #e7ece9;
+    background-color: #ffffff;
 }
 
 .feed-table {
@@ -624,7 +627,6 @@ body {
     transition: background-color 0.2s, color 0.2s;
 }
 .action-btn:hover { background: #f3f4f6; color: #374151; }
-}
 .status-lbl.pending { background: #FFED5B; color: #F4B400; }
 .status-lbl.sent { background: #C4E6CD; color: #34a853; }
 .status-lbl.scheduled { background: #BADBF4; color: #1484D8; }

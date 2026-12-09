@@ -191,6 +191,7 @@ body {
     padding: 0;
     background-color: transparent;
     max-width: 100%;
+    flex-wrap: nowrap;
 }
 
 .top-header h2 {
@@ -201,7 +202,9 @@ body {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
 }
 
 .notification-bell {
