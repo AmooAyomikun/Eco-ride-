@@ -58,6 +58,8 @@ const state = {
   commissions: [],
   fareFilter: "all",
   commissionFilter: "all",
+  fareSearch: "",
+  commissionSearch: "",
 };
 
 // ---------------------------------------------------------------
@@ -70,9 +72,16 @@ const confirmedByLabel = { both: "Both Parties", rider: "Rider Only" };
 
 function renderFareLog() {
   const tbody = document.getElementById("fare-log-table-body");
-  const filtered = state.fareFilter === "all"
-    ? state.fareLog
-    : state.fareLog.filter((r) => r.status === state.fareFilter);
+  const q = state.fareSearch.trim().toLowerCase();
+  const filtered = state.fareLog.filter((r) => {
+    const matchStatus = state.fareFilter === "all" || r.status === state.fareFilter;
+    const matchQuery = !q ||
+      (r.rideId || "").toLowerCase().includes(q) ||
+      (r.rider || "").toLowerCase().includes(q) ||
+      (r.driver || "").toLowerCase().includes(q) ||
+      (r.phone || "").toLowerCase().includes(q);
+    return matchStatus && matchQuery;
+  });
 
   if (filtered.length === 0) {
     tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No fares match this view.</td></tr>`;
@@ -106,9 +115,14 @@ const commissionStatusLabel = { duesoon: "Due Soon", paid: "Paid", overdue: "Ove
 
 function renderCommissions() {
   const tbody = document.getElementById("commission-table-body");
-  const filtered = state.commissionFilter === "all"
-    ? state.commissions
-    : state.commissions.filter((r) => r.status === state.commissionFilter);
+  const q = state.commissionSearch.trim().toLowerCase();
+  const filtered = state.commissions.filter((r) => {
+    const matchStatus = state.commissionFilter === "all" || r.status === state.commissionFilter;
+    const matchQuery = !q ||
+      (r.driver || "").toLowerCase().includes(q) ||
+      (r.phone || "").toLowerCase().includes(q);
+    return matchStatus && matchQuery;
+  });
 
   if (filtered.length === 0) {
     tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No commission records match this view.</td></tr>`;
@@ -154,6 +168,22 @@ function setupFilters() {
       renderCommissions();
     });
   });
+
+  const fareSearchInput = document.getElementById("fare-search");
+  if (fareSearchInput) {
+    fareSearchInput.addEventListener("input", (e) => {
+      state.fareSearch = e.target.value || "";
+      renderFareLog();
+    });
+  }
+
+  const commissionSearchInput = document.getElementById("commission-search");
+  if (commissionSearchInput) {
+    commissionSearchInput.addEventListener("input", (e) => {
+      state.commissionSearch = e.target.value || "";
+      renderCommissions();
+    });
+  }
 }
 
 // ---------------------------------------------------------------

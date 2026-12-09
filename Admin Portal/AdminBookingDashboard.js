@@ -4,6 +4,18 @@
 // generateMockBookings() for a real fetch() once
 // GET /api/v1/admin/bookings (or similar) exists.
 
+const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
+  ? "/api/v1"
+  : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+
+function getAdminHeaders(extra = {}) {
+  const token = localStorage.getItem("ecoride_admin_token");
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
+
 const DRIVERS = ["Kelechi Obi", "Yemi Soyinka", "Tunde Fashola", "Ngozi Adeyemi"];
 const PASSENGERS = ["Chioma Dike", "Adaeze Okonkwo", "Seun Adeyemi", "Emeka Nwosu", "Halima Sani"];
 const ROUTES = [
@@ -148,9 +160,71 @@ function setupProfileDropdown() {
   });
 }
 
+function normalizeAdminBooking(b, idx) {
+  const rawStatus = String(b.status || "active").toLowerCase();
+  let status = "active";
+  if (rawStatus.includes("complete")) status = "completed";
+  else if (rawStatus.includes("cancel") || rawStatus.includes("reject") || rawStatus.includes("fail")) status = "cancelled";
+
+  return {
+    rideId: b.bookingReference || b.rideId || b.id || `R${10091 + idx}`,
+    driver: b.driver?.fullName || b.driverName || "Unassigned",
+    passenger: b.passenger?.fullName || b.passengerName || b.employeeName || "Passenger",
+    route: {
+      from: b.pickupLocation || b.pickupAddress || b.origin || "—",
+      to: b.dropoffLocation || b.dropoffAddress || b.destination || "—",
+      distance: b.distance ? String(b.distance) : "—",
+      duration: b.duration ? String(b.duration) : "—",
+    },
+    fare: Number(b.fare || b.amount || b.totalAmount || 0),
+    status,
+  };
+}
+
+async function fetchAdminBookings() {
+  try {
+    let res = await fetch(`${ADMIN_API_BASE}/admin/bookings`, {
+      headers: getAdminHeaders(),
+      credentials: "include",
+    });
+    if (res.status === 404) {
+      res = await fetch(`${ADMIN_API_BASE}/bookings`, {
+        headers: getAdminHeaders(),
+        credentials: "include",
+      });
+    }
+    if (!res.ok) return;
+    const json = await res.json();
+    const list = Array.isArray(json.data)
+      ? json.data
+      : Array.isArray(json.bookings)
+      ? json.bookings
+      : Array.isArray(json)
+      ? json
+      : [];
+
+    state.bookings = list.map(normalizeAdminBooking);
+
+    const total = state.bookings.length;
+    const active = state.bookings.filter((b) => b.status === "active").length;
+    const cancelled = state.bookings.filter((b) => b.status === "cancelled").length;
+    const completed = state.bookings.filter((b) => b.status === "completed").length;
+
+    const statValues = document.querySelectorAll(".stats-grid .stat-card h3");
+    if (statValues[0]) statValues[0].textContent = total.toLocaleString();
+    if (statValues[1]) statValues[1].textContent = active.toLocaleString();
+    if (statValues[2]) statValues[2].textContent = cancelled.toLocaleString();
+    if (statValues[3]) statValues[3].textContent = completed.toLocaleString();
+
+    renderTable();
+  } catch (err) {
+    console.error("Failed to fetch admin bookings:", err);
+  }
+}
+
 function setupMiscControls() {
   document.getElementById("contact-support-btn").addEventListener("click", () => {
-    alert("Contact Support is coming soon.");
+    window.location.href = "mailto:support@ecoride.com?subject=EcoRide%20Admin%20Support";
   });
 }
 
@@ -163,3 +237,4 @@ setupNotifications();
 setupProfileDropdown();
 setupMiscControls();
 renderTable();
+fetchAdminBookings();

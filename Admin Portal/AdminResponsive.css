@@ -297,11 +297,14 @@ main > header {
   top: 0 !important;
   left: 260px !important;
   right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
   z-index: 50 !important;
   background-color: #fafafa !important;
   padding: 16px 24px !important;
   border-bottom: 1px solid #e7ece9 !important;
   height: 82px !important;
+  box-sizing: border-box !important;
 }
 
 .notif-panel,
@@ -330,6 +333,10 @@ main > header {
 }
 
 .top-tab {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
@@ -341,7 +348,44 @@ main > header {
 }
 
 .top-tab h2 {
-  margin-right: auto;
+  margin: 0 !important;
+}
+
+.top-tab .search-box {
+  position: relative !important;
+  width: 260px !important;
+  max-width: 100% !important;
+  height: 40px !important;
+  margin: 0 auto !important;
+  flex-shrink: 1;
+}
+
+.top-tab .search-box input {
+  width: 100% !important;
+  height: 40px !important;
+  padding: 8px 16px 8px 40px !important;
+  text-align: left !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 999px !important;
+  background-color: #ffffff !important;
+}
+
+.top-tab .search-box .ph {
+  position: absolute !important;
+  left: 14px !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  pointer-events: none;
+  color: #9ca3af !important;
+}
+
+.body-all {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  height: auto !important;
 }
 
 .header-right {
@@ -399,6 +443,7 @@ main > header {
   font-size: 14px !important;
   font-weight: 500 !important;
   color: #111827 !important;
+  max-width: 135px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -408,6 +453,7 @@ main > header {
   font-size: 12px !important;
   font-weight: 400 !important;
   color: #6b7280 !important;
+  max-width: 135px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -422,7 +468,8 @@ main > header {
 
 .current-date {
   color: #6b7280 !important;
-  margin-bottom: 24px !important;
+  margin-left: 0 !important;
+  margin-bottom: 20px !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   padding: 0 !important;
@@ -430,9 +477,11 @@ main > header {
 
 .stats-grid {
   display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 16px !important;
+  margin-top: 0 !important;
   margin-bottom: 24px !important;
+  background-color: transparent !important;
 }
 
 @media (max-width: 1120px) {
@@ -445,10 +494,174 @@ main > header {
 .stat-card {
   width: 100% !important;
   min-width: 0 !important;
-  padding: 20px !important;
+  height: auto !important;
+  margin-left: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 18px 20px !important;
   border-radius: 16px !important;
   border: 1px solid #e7ece9 !important;
   background-color: #ffffff !important;
+}
+
+.body-all > .table-container {
+  margin-left: 0 !important;
+  margin-top: 8px !important;
+  padding: 0 !important;
+  width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.body-all > .table-container + .table-container {
+  margin-top: 28px !important;
+}
+
+.body-all > .table-container .table-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 14px !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+
+.body-all > .table-container .table-header > div:first-child {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.body-all > .table-container .table-header h3 {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #111827 !important;
+  margin-bottom: 4px !important;
+}
+
+.body-all > .table-container .table-header .text-muted {
+  font-size: 13px !important;
+  color: #6b7280 !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+}
+
+.body-all > .table-container .table-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+
+.body-all > .table-container .table-search {
+  position: relative !important;
+  width: 225px !important;
+  flex-shrink: 0 !important;
+}
+
+.body-all > .table-container .table-search .ph {
+  position: absolute !important;
+  left: 14px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  color: #9ca3af !important;
+  font-size: 16px !important;
+  pointer-events: none !important;
+}
+
+.body-all > .table-container .table-search input {
+  width: 100% !important;
+  height: 38px !important;
+  padding: 0 14px 0 38px !important;
+  border-radius: 999px !important;
+  border: 1px solid #e7ece9 !important;
+  background-color: #ffffff !important;
+  font-size: 13px !important;
+  color: #111827 !important;
+  outline: none !important;
+}
+
+.body-all > .table-container .table-search input::placeholder {
+  color: #9ca3af !important;
+}
+
+.body-all > .table-container .table-search input:focus {
+  border-color: #34a853 !important;
+}
+
+.body-all > .table-container .table-filters {
+  display: flex !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  flex-wrap: wrap;
+}
+
+.body-all > .table-container .filter-btn {
+  border: none !important;
+  background-color: #f3f4f6 !important;
+  color: #374151 !important;
+  border-radius: 999px !important;
+  padding: 7px 16px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  width: auto !important;
+  height: auto !important;
+  cursor: pointer;
+}
+
+.body-all > .table-container .filter-btn.active {
+  background-color: #34a853 !important;
+  color: #ffffff !important;
+}
+
+.responsive-table,
+.body-all > .table-container > .table-responsive {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  background-color: #ffffff;
+  border: 1px solid #e7ece9 !important;
+  border-radius: 16px !important;
+  overflow-x: auto !important;
+}
+
+.body-all > .table-container > .table-responsive table {
+  width: 100% !important;
+  border: none !important;
+  margin-bottom: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.body-all > .table-container > .table-responsive th {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #9ca3af !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.4px !important;
+  padding: 14px 18px !important;
+  border-bottom: 1px solid #e7ece9 !important;
+  white-space: nowrap !important;
+}
+
+.body-all > .table-container > .table-responsive td {
+  padding: 15px 18px !important;
+  border-bottom: 1px solid #f3f4f6 !important;
+  font-size: 13.5px !important;
+}
+
+.body-all > .table-container > .table-responsive tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+.body-all > .table-container > .table-responsive tbody tr.empty-row td {
+  padding: 40px 18px !important;
+  text-align: center !important;
+  color: #9ca3af !important;
+}
+
+.feed-section .table-responsive {
+  border: none !important;
+  border-radius: 0 !important;
+  min-height: 0 !important;
 }
 
 .analytics-grid {
@@ -608,7 +821,7 @@ main > header {
     display: block !important;
     grid-template-columns: 1fr !important;
     padding-left: 0 !important;
-    padding-top: 70px !important;
+    padding-top: 0 !important;
   }
 
   .sidebar {
@@ -735,14 +948,17 @@ main > header {
     padding: 16px 14px 32px !important;
   }
 
-  .top-header {
-    position: fixed !important;
+  .top-header,
+  main > header {
+    position: sticky !important;
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
     z-index: 200 !important;
-    height: 70px !important;
-    padding: 12px 16px !important;
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 12px 14px !important;
+    margin-top: 0 !important;
     border-bottom: 1px solid #e7ece9 !important;
     background-color: #fafafa !important;
   }
@@ -750,7 +966,7 @@ main > header {
   .top-tab {
     flex-wrap: wrap !important;
     gap: 10px !important;
-    height: 100% !important;
+    height: auto !important;
   }
 
   .top-tab h2 {
@@ -786,9 +1002,15 @@ main > header {
     gap: 10px !important;
   }
 
+  .body-all > .table-container .table-controls {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+
   .search-box,
   .search-bar,
-  .search-input-wrap {
+  .search-input-wrap,
+  .body-all > .table-container .table-search {
     width: 100% !important;
     max-width: 100% !important;
   }
@@ -853,7 +1075,7 @@ main > header {
   }
 
   .responsive-table,
-  .table-container {
+  .body-all > .table-container > .table-responsive {
     background-color: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
@@ -925,6 +1147,14 @@ main > header {
     margin: 0 !important;
     padding: 0 16px !important;
     border-radius: 0 !important;
+  }
+
+  .body-all > .table-container {
+    padding: 0 !important;
+  }
+
+  .body-all > .table-container + .table-container {
+    margin-top: 22px !important;
   }
 
   .feed-table th,

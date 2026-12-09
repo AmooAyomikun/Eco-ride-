@@ -262,14 +262,9 @@ body {
   
 
 .body-all{
-    width: 991px;
-    height: 822px;
-    gap:16px;
-    position: absolute;
-    top: 94px;
-    left: 290px;
-    background-color: rd;
-    
+    width: 100%;
+    height: auto;
+    position: static;
 }
 .current-date {
     font-size: 14px;
@@ -335,10 +330,8 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    background:rgba(147, 199, 237, 0.64);
+    background: rgba(147, 199, 237, 0.35);
     color: #1484D8;
-
-    ;
 }
 .icon-wrapper-3 {
     width: 40px;
@@ -348,7 +341,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    background: rgba(227, 54, 41, 0.69);
+    background: rgba(227, 54, 41, 0.14);
     color:#e33629;
 }
 
@@ -368,10 +361,10 @@ body {
     font-weight: 400;
     color:#F4B400;
 }
-.stat-trend-{
+.stat-trend-2{
     font-size: 14px;
     font-weight: 400;
-    color:#757575;
+    color:#1484D8;
 }
 .stat-trend-3{
     font-size: 14px;
@@ -389,24 +382,23 @@ body {
   
 .table-container {
     border-radius: 12px;
-    padding: 24px;
-    margin-left:20px;
-    margin-top: 30px;
+    padding: 0;
+    margin-left: 0;
+    margin-top: 28px;
 }
   
 .table-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 60px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
-   
 }
   
 .table-filters {
     display: flex;
     padding: 4px;
-    gap: 19px;
+    gap: 10px;
 }
   
 .filter-btn {
@@ -420,15 +412,13 @@ body {
 .filter-btn.active {
     background-color: #34a853;
     color: #ffffff;
-    width: 44px;
 }
   
   
 .responsive-table {
-    width: 976px;
-    height: 390px;
+    width: 100%;
+    height: auto;
     overflow-x: auto;
-    
 }
   
 table {
@@ -437,8 +427,8 @@ table {
     text-align: left;
     font-size: 14px;
     color: #757575;
-    border: 1px solid rgba(0,0,0,0.1);
-    margin-bottom: 80px;
+    border: none;
+    margin-bottom: 0;
 }
   
 th {

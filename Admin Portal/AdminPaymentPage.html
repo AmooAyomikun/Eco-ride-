@@ -100,7 +100,7 @@
               <div class="stat-card">
                 <div class="stat-header">
                   <div>
-                    <p class="stat-title">Total Revenues</p>
+                    <p class="stat-title">Total Revenue</p>
                     <h3>₦0</h3>
                   </div>
                   <div class="icon-wrapper-1"><i class="ph-fill ph-coins"></i></div>
@@ -141,19 +141,25 @@
                 <p class="stat-trend-4">0 <span class="text-muted">awaiting mediation</span></p>
               </div>
             </section>
-    <!-- Table Container Section -->
+    <!-- Ride Fare Log Section -->
     <section class="table-container">
       <div class="table-header">
         <div>
           <h3>Ride Fare Log</h3>
           <p class="text-muted">
             Fares paid directly between rider and driver - logged from in-app trip confirmation
-        </p>
+          </p>
         </div>
-        <div class="table-filters" id="fare-log-filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="completed">Completed</button>
-          <button class="filter-btn" data-filter="disputed">Disputed</button>
+        <div class="table-controls">
+          <div class="search-box table-search">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="fare-search" placeholder="Search by name or phone...">
+          </div>
+          <div class="table-filters" id="fare-log-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+            <button class="filter-btn" data-filter="disputed">Disputed</button>
+          </div>
         </div>
       </div>
 
@@ -174,19 +180,28 @@
           <tbody id="fare-log-table-body"></tbody>
         </table>
       </div>
+    </section>
 
+    <!-- Driver Commission Balances Section -->
+    <section class="table-container">
       <div class="table-header">
         <div>
           <h3>Driver Commission Balances</h3>
           <p class="text-muted">
             15% platform commission owed per confirmed ride, billed weekly
-        </p>
+          </p>
         </div>
-        <div class="table-filters" id="commission-filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="duesoon">Due Soon</button>
-          <button class="filter-btn" data-filter="paid">Paid</button>
-          <button class="filter-btn" data-filter="overdue">Overdue</button>
+        <div class="table-controls">
+          <div class="search-box table-search">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="commission-search" placeholder="Search by name or phone...">
+          </div>
+          <div class="table-filters" id="commission-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="duesoon">Due Soon</button>
+            <button class="filter-btn" data-filter="paid">Paid</button>
+            <button class="filter-btn" data-filter="overdue">Overdue</button>
+          </div>
         </div>
       </div>
 
