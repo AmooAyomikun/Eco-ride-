@@ -319,16 +319,11 @@ main > header {
   width: 100% !important;
 }
 
-.table-section {
-  margin-top: -18px !important;
+.users-tab-panel .table-section {
+  margin-top: 0 !important;
 }
 
 .table-section .table-container {
-  padding: 0 !important;
-}
-
-.see-all-container {
-  margin-top: -16px !important;
   padding: 0 !important;
 }
 
@@ -1200,7 +1195,7 @@ main > header {
   }
 
   .section-header {
-    padding: 16px !important;
+    padding: 0 !important;
   }
 
   .section-title h3 {
@@ -1217,7 +1212,7 @@ main > header {
 
   .table-section {
     border-radius: 12px !important;
-    margin-top: -12px !important;
+    margin-top: 0 !important;
   }
 
   .table-container {

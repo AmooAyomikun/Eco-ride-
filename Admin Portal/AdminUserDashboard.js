@@ -16,11 +16,11 @@ function getAdminHeaders(extra = {}) {
   };
 }
 
-const INITIAL_VISIBLE = 5;
+const PAGE_SIZE = 10;
 
 const NAMES = ["Tunde Fashola", "Yemi Soyinka", "Kelechi Obi", "Ngozi Adeyemi", "Chuka Nwankwo", "Bisi Adekunle", "Femi Balogun", "Amara Okeke", "Segun Okafor", "Ijeoma Eze", "Musa Bello", "Halima Sani"];
 const STATUSES = ["pending", "flagged", "flagged-red"];
-const STATUS_LABELS = { pending: "Pending", flagged: "Flagged", "flagged-red": "Flagged" };
+const STATUS_LABELS = { pending: "Pending", flagged: "Verified", "flagged-red": "Flagged" };
 
 function generateMockUsers(count, seedOffset) {
   const users = [];
@@ -44,28 +44,92 @@ function generateMockUsers(count, seedOffset) {
 const state = {
   drivers: [],
   passengers: [],
+  activeTab: "drivers",
   driversSearch: "",
   passengersSearch: "",
-  driversExpanded: false,
-  passengersExpanded: false,
+  driversPage: 1,
+  passengersPage: 1,
 };
 
+function getPageNumbers(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (current > 3) pages.push("...");
+  for (let p = Math.max(2, current - 1); p <= Math.min(total - 1, current + 1); p++) {
+    pages.push(p);
+  }
+  if (current < total - 2) pages.push("...");
+  pages.push(total);
+  return pages;
+}
+
+function renderPagination(paginationId, totalItems, currentPage, noun, onPageChange) {
+  const container = document.getElementById(paginationId);
+  if (!container) return;
+
+  if (totalItems === 0) {
+    container.innerHTML = "";
+    container.style.display = "none";
+    return;
+  }
+
+  container.style.display = "flex";
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const start = (safePage - 1) * PAGE_SIZE + 1;
+  const end = Math.min(safePage * PAGE_SIZE, totalItems);
+  const pages = getPageNumbers(safePage, totalPages);
+
+  container.innerHTML = `
+    <span class="pagination-info">Showing ${start}–${end} of ${totalItems} ${noun}</span>
+    <div class="pagination-controls">
+      <button type="button" class="page-btn" data-page="${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>Prev</button>
+      ${pages.map((p) =>
+        p === "..."
+          ? `<span class="page-ellipsis">...</span>`
+          : `<button type="button" class="page-btn ${p === safePage ? "active" : ""}" data-page="${p}">${p}</button>`
+      ).join("")}
+      <button type="button" class="page-btn" data-page="${safePage + 1}" ${safePage >= totalPages ? "disabled" : ""}>Next</button>
+    </div>
+  `;
+
+  container.querySelectorAll("button.page-btn[data-page]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      const targetPage = Number(btn.dataset.page);
+      if (targetPage >= 1 && targetPage <= totalPages && targetPage !== safePage) {
+        onPageChange(targetPage);
+      }
+    });
+  });
+}
+
 // ---------------------------------------------------------------
-// Render a user table (shared by Drivers and Passengers sections)
+// Render a user table + 10-per-page pagination
 // ---------------------------------------------------------------
-function renderUserTable(tbodyId, users, searchTerm, expanded) {
+function renderUserTable({ tbodyId, paginationId, users, searchTerm, currentPage, setPage, noun }) {
   const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
 
   const filtered = users.filter((u) =>
     searchTerm === "" ||
     u.name.toLowerCase().includes(searchTerm) ||
-    u.phone.includes(searchTerm)
+    u.phone.toLowerCase().includes(searchTerm) ||
+    u.email.toLowerCase().includes(searchTerm)
   );
 
-  const visible = expanded ? filtered : filtered.slice(0, INITIAL_VISIBLE);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  if (safePage !== currentPage) setPage(safePage);
+
+  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
   if (visible.length === 0) {
     tbody.innerHTML = `<tr class="empty-row"><td colspan="8">No matching users.</td></tr>`;
+    renderPagination(paginationId, 0, 1, noun, setPage);
     return;
   }
 
@@ -77,7 +141,7 @@ function renderUserTable(tbodyId, users, searchTerm, expanded) {
       <td>${u.joined}</td>
       <td>${u.rides}</td>
       <td class="rating"><i class="ph-fill ph-star"></i> ${u.rating}</td>
-      <td><span class="status ${u.status}">${STATUS_LABELS[u.status]}</span></td>
+      <td><span class="status ${u.status}">${STATUS_LABELS[u.status] || "Pending"}</span></td>
       <td class="actions" data-id="${u.id}"><i class="ph-fill ph-dots-three-outline"></i></td>
     </tr>
   `).join("");
@@ -85,47 +149,79 @@ function renderUserTable(tbodyId, users, searchTerm, expanded) {
   tbody.querySelectorAll(".actions").forEach((cell) => {
     cell.addEventListener("click", (e) => openRowMenu(e.currentTarget, cell.dataset.id));
   });
+
+  renderPagination(paginationId, filtered.length, safePage, noun, (nextPage) => {
+    setPage(nextPage);
+    renderAll();
+    const panel = tbody.closest(".users-tab-panel");
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 function renderAll() {
-  renderUserTable("drivers-table-body", state.drivers, state.driversSearch, state.driversExpanded);
-  renderUserTable("passengers-table-body", state.passengers, state.passengersSearch, state.passengersExpanded);
-
-  const driversFiltered = state.drivers.filter((u) => state.driversSearch === "" || u.name.toLowerCase().includes(state.driversSearch));
-  document.getElementById("drivers-see-all-btn").style.display = driversFiltered.length > INITIAL_VISIBLE ? "block" : "none";
-  document.getElementById("drivers-see-all-btn").textContent = state.driversExpanded ? "Show less" : "See all";
-
-  const passengersFiltered = state.passengers.filter((u) => state.passengersSearch === "" || u.name.toLowerCase().includes(state.passengersSearch));
-  document.getElementById("passengers-see-all-btn").style.display = passengersFiltered.length > INITIAL_VISIBLE ? "block" : "none";
-  document.getElementById("passengers-see-all-btn").textContent = state.passengersExpanded ? "Show less" : "See all";
+  renderUserTable({
+    tbodyId: "drivers-table-body",
+    paginationId: "drivers-pagination",
+    users: state.drivers,
+    searchTerm: state.driversSearch,
+    currentPage: state.driversPage,
+    setPage: (p) => { state.driversPage = p; },
+    noun: state.drivers.length === 1 ? "driver" : "drivers",
+  });
+  renderUserTable({
+    tbodyId: "passengers-table-body",
+    paginationId: "passengers-pagination",
+    users: state.passengers,
+    searchTerm: state.passengersSearch,
+    currentPage: state.passengersPage,
+    setPage: (p) => { state.passengersPage = p; },
+    noun: state.passengers.length === 1 ? "passenger" : "passengers",
+  });
 }
 
 // ---------------------------------------------------------------
-// Search
+// Search & Tabs
 // ---------------------------------------------------------------
+function setupTabs() {
+  const tabBtns = document.querySelectorAll(".users-tab-btn[data-tab]");
+  const panels = {
+    drivers: document.getElementById("drivers-panel"),
+    passengers: document.getElementById("passengers-panel"),
+  };
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      state.activeTab = target;
+      tabBtns.forEach((b) => {
+        const isActive = b.dataset.tab === target;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+      Object.entries(panels).forEach(([key, panel]) => {
+        if (panel) panel.classList.toggle("active", key === target);
+      });
+      closeRowMenu();
+    });
+  });
+}
+
 function setupSearch() {
-  document.getElementById("drivers-search").addEventListener("input", (e) => {
-    state.driversSearch = e.target.value.trim().toLowerCase();
-    renderAll();
-  });
-  document.getElementById("passengers-search").addEventListener("input", (e) => {
-    state.passengersSearch = e.target.value.trim().toLowerCase();
-    renderAll();
-  });
-}
-
-// ---------------------------------------------------------------
-// See all / Show less
-// ---------------------------------------------------------------
-function setupSeeAll() {
-  document.getElementById("drivers-see-all-btn").addEventListener("click", () => {
-    state.driversExpanded = !state.driversExpanded;
-    renderAll();
-  });
-  document.getElementById("passengers-see-all-btn").addEventListener("click", () => {
-    state.passengersExpanded = !state.passengersExpanded;
-    renderAll();
-  });
+  const dSearch = document.getElementById("drivers-search");
+  const pSearch = document.getElementById("passengers-search");
+  if (dSearch) {
+    dSearch.addEventListener("input", (e) => {
+      state.driversSearch = e.target.value.trim().toLowerCase();
+      state.driversPage = 1;
+      renderAll();
+    });
+  }
+  if (pSearch) {
+    pSearch.addEventListener("input", (e) => {
+      state.passengersSearch = e.target.value.trim().toLowerCase();
+      state.passengersPage = 1;
+      renderAll();
+    });
+  }
 }
 
 // ---------------------------------------------------------------
@@ -159,6 +255,13 @@ function mapAdminStatus(raw) {
   return "pending";
 }
 
+function formatJoinedDate(raw) {
+  if (!raw) return "—";
+  const dt = new Date(raw);
+  if (Number.isNaN(dt.getTime())) return "—";
+  return dt.toISOString().slice(0, 10);
+}
+
 function normalizeUserRecord(u, idx, fallbackPrefix) {
   const userObj = u.user || u;
   return {
@@ -166,7 +269,7 @@ function normalizeUserRecord(u, idx, fallbackPrefix) {
     name: userObj.fullName || userObj.name || userObj.email || `${fallbackPrefix} ${idx + 1}`,
     phone: userObj.phoneNumber || userObj.phone || "—",
     email: userObj.email || "—",
-    joined: u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—",
+    joined: formatJoinedDate(u.createdAt || userObj.createdAt),
     rides: Number(u.totalTrips ?? u.ridesCount ?? 0),
     rating: u.rating !== undefined ? Number(u.rating).toFixed(1) : "0.0",
     status: mapAdminStatus(u.verificationStatus || userObj.status),
@@ -179,6 +282,16 @@ async function fetchAdminUsers() {
       fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: "include" }),
       fetch(`${ADMIN_API_BASE}/admin/passengers`, { headers: getAdminHeaders(), credentials: "include" }),
     ]);
+
+    const unauthorized = [driversRes, passengersRes].some(
+      (r) => r.status === "fulfilled" && (r.value.status === 401 || r.value.status === 403)
+    );
+    if (unauthorized) {
+      localStorage.removeItem("ecoride_admin_token");
+      localStorage.removeItem("ecoride_admin_user");
+      window.location.replace("AdminLogin.html?reason=unauthorized");
+      return;
+    }
 
     if (driversRes.status === "fulfilled" && driversRes.value.ok) {
       const dj = await driversRes.value.json();
@@ -325,8 +438,8 @@ function setupMiscControls() {
 // ---------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------
+setupTabs();
 setupSearch();
-setupSeeAll();
 setupRowMenuActions();
 setupNotifications();
 setupProfileDropdown();

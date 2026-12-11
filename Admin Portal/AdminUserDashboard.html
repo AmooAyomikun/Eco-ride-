@@ -105,8 +105,14 @@
         </div>
 
         <section class="body-all">
-            <!-- Drivers Section -->
-            <div class="section-header">
+            <div class="users-tab-bar" role="tablist" aria-label="User type switcher">
+                <button type="button" class="users-tab-btn active" data-tab="drivers" role="tab" aria-selected="true">Driver</button>
+                <button type="button" class="users-tab-btn" data-tab="passengers" role="tab" aria-selected="false">Passenger</button>
+            </div>
+
+            <!-- Drivers Panel -->
+            <div class="users-tab-panel active" id="drivers-panel" role="tabpanel">
+                <div class="section-header">
                     <div class="section-title">
                         <h3>Drivers</h3>
                         <p>Private car owners registered as commuter drivers</p>
@@ -115,62 +121,61 @@
                         <input type="text" id="drivers-search" placeholder="Search by name or phone...">
                         <i class="ph ph-magnifying-glass"></i>
                     </div>
-            </div>
-            <section class="table-section">
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Phone No</th>
-                                <th>Email</th>
-                                <th>Joined</th>
-                                <th>Rides</th>
-                                <th>Rating</th>
-                                <th>Status</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="drivers-table-body"></tbody>
-                    </table>
                 </div>
-            </section>
-            <div class="see-all-container">
-                <button class="btn-see-all" id="drivers-see-all-btn">See all</button>
+                <section class="table-section">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone No</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Rides</th>
+                                    <th>Rating</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="drivers-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <div class="users-pagination" id="drivers-pagination"></div>
             </div>
 
-            <!-- Passengers Section -->
-            <div class="section-header">
-                <div class="section-title">
-                    <h3>Passengers</h3>
-                    <p>Registered commuters using the platform</p>
+            <!-- Passengers Panel -->
+            <div class="users-tab-panel" id="passengers-panel" role="tabpanel">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h3>Passengers</h3>
+                        <p>Registered commuters using the platform</p>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="passengers-search" placeholder="Search by name or phone...">
+                        <i class="ph ph-magnifying-glass"></i>
+                    </div>
                 </div>
-                <div class="search-box">
-                    <input type="text" id="passengers-search" placeholder="Search by name or phone...">
-                    <i class="ph ph-magnifying-glass"></i>
-                </div>
-            </div>
-            <section class="table-section">
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Phone No</th>
-                                <th>Email</th>
-                                <th>Joined</th>
-                                <th>Rides</th>
-                                <th>Rating</th>
-                                <th>Status</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="passengers-table-body"></tbody>
-                    </table>
-                </div>
-            </section>
-            <div class="see-all-container">
-                <button class="btn-see-all" id="passengers-see-all-btn">See all</button>
+                <section class="table-section">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone No</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Rides</th>
+                                    <th>Rating</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="passengers-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <div class="users-pagination" id="passengers-pagination"></div>
             </div>
         </section>
       </main>
