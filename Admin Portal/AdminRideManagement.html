@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard: Ride management</title>
+    <link rel="icon" type="image/png" href="Assets/Ecologo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link rel="stylesheet" href="AdminMainDashboard.css">
+    <link rel="stylesheet" href="AdminMainDashboardint.css">
+    <link rel="stylesheet" href="AdminResponsive.css">
+    <link rel="stylesheet" href="AdminRideManagement.css">
+</head>
+<body>
+
+  <div class="dashboard-container">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="Assets/Ecologo.png" alt="EcoRide logo">
+                <h4>Eco<span>Ride</span></h4>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html"><i class="ph ph-squares-four"></i> Overview</a>
+                <a href="AdminUserDashboard.html"><i class="ph ph-user"></i> Users &amp; verification</a>
+                <a href="AdminBookingDashboard.html"><i class="ph ph-identification-card"></i> Bookings</a>
+                <a href="AdminRideManagement.html" class="active"><i class="ph ph-car"></i> Ride management</a>
+                <a href="AdminPaymentPage.html"><i class="ph ph-wallet"></i> Payments</a>
+                <a href="#support-ticket" class="nav-coming-soon" data-coming-soon="Support &amp; ticket"><i class="ph ph-ticket"></i> Support &amp; ticket</a>
+                <a href="#report-analytics" class="nav-coming-soon" data-coming-soon="Report &amp; analytics"><i class="ph ph-chart-bar"></i> Report &amp; analytics</a>
+                <a href="AdminProfilePage.html"><i class="ph ph-gear-six"></i> Settings</a>
+            </nav>
+            <div class="logout-btn">
+                <a href="AdminLogin.html"><i class="ph ph-sign-out"></i>Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="top-tab">
+                    <h2>Ride management</h2>
+
+                    <div class="header-right">
+                        <div class="notification-bell" id="notif-bell">
+                            <i class="ph ph-bell"></i>
+                            <span class="notif-dot" id="notif-dot"></span>
+                        </div>
+
+                        <div class="user-profile" id="admin-profile-toggle">
+                            <img src="Assets/Admin.jpg" alt="Admin Avatar">
+                            <div class="user-info">
+                                <span class="user-name">Admin User</span>
+                                <span class="user-role">Super Admin</span>
+                            </div>
+                            <i class="ph ph-caret-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="notif-panel" id="notif-panel">
+                <div class="notif-panel-header"><strong>Notifications</strong><button id="mark-all-read-btn">Mark all as read</button></div>
+                <ul id="notif-panel-list"></ul>
+            </div>
+            <div class="admin-dropdown" id="admin-dropdown">
+                <a href="AdminProfileView.html"><i class="ph ph-user-circle"></i> View Profile</a>
+                <a href="AdminProfilePage.html"><i class="ph ph-gear-six"></i> Settings</a>
+                <a href="AdminLogin.html"><i class="ph ph-sign-out"></i> Logout</a>
+            </div>
+
+            <section class="body-all rm-body">
+                <div class="rm-breadcrumb">
+                    <span>Admin</span>
+                    <span class="rm-sep">/</span>
+                    <span class="rm-current">Ride management</span>
+                </div>
+
+                <div class="rm-page-header">
+                    <div>
+                        <h3>Ride Management</h3>
+                        <p>Manage all rides on the EcoRide platform</p>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards -->
+                <section class="rm-stats-grid">
+                    <div class="rm-stat-card">
+                        <div class="rm-stat-header">
+                            <div>
+                                <p class="rm-stat-title">Total Ride</p>
+                                <h3 id="rm-stat-total">0</h3>
+                            </div>
+                            <div class="rm-icon-circle"><i class="ph ph-car"></i></div>
+                        </div>
+                        <p class="rm-stat-trend">0% <span class="rm-muted">vs last 7 days</span></p>
+                    </div>
+
+                    <div class="rm-stat-card">
+                        <div class="rm-stat-header">
+                            <div>
+                                <p class="rm-stat-title">Active Ride</p>
+                                <h3 id="rm-stat-active">0</h3>
+                            </div>
+                            <div class="rm-icon-circle"><i class="ph-fill ph-hourglass"></i></div>
+                        </div>
+                        <p class="rm-stat-trend">0% <span class="rm-muted">vs last 7 days</span></p>
+                    </div>
+
+                    <div class="rm-stat-card">
+                        <div class="rm-stat-header">
+                            <div>
+                                <p class="rm-stat-title">Upcoming Ride</p>
+                                <h3 id="rm-stat-upcoming">0</h3>
+                            </div>
+                            <div class="rm-icon-circle"><i class="ph ph-clock-counter-clockwise"></i></div>
+                        </div>
+                        <p class="rm-stat-trend">0% <span class="rm-muted">vs last 7 days</span></p>
+                    </div>
+
+                    <div class="rm-stat-card">
+                        <div class="rm-stat-header">
+                            <div>
+                                <p class="rm-stat-title">Completed Ride</p>
+                                <h3 id="rm-stat-completed">0</h3>
+                            </div>
+                            <div class="rm-icon-circle"><i class="ph ph-check"></i></div>
+                        </div>
+                        <p class="rm-stat-trend">0% <span class="rm-muted">vs last 7 days</span></p>
+                    </div>
+                </section>
+
+                <!-- Filter Pills + Date Filter -->
+                <div class="rm-filter-row">
+                    <div class="rm-tab-bar" role="tablist" aria-label="Ride status filter">
+                        <button type="button" class="rm-tab-btn active" data-status="all" role="tab" aria-selected="true">
+                            All rides <span class="rm-tab-count" id="rm-count-all">0</span>
+                        </button>
+                        <button type="button" class="rm-tab-btn" data-status="active" role="tab" aria-selected="false">
+                            Active <span class="rm-tab-count" id="rm-count-active">0</span>
+                        </button>
+                        <button type="button" class="rm-tab-btn" data-status="upcoming" role="tab" aria-selected="false">
+                            Upcoming <span class="rm-tab-count" id="rm-count-upcoming">0</span>
+                        </button>
+                        <button type="button" class="rm-tab-btn" data-status="completed" role="tab" aria-selected="false">
+                            Complete <span class="rm-tab-count" id="rm-count-completed">0</span>
+                        </button>
+                        <button type="button" class="rm-tab-btn" data-status="cancelled" role="tab" aria-selected="false">
+                            Cancelled <span class="rm-tab-count" id="rm-count-cancelled">0</span>
+                        </button>
+                    </div>
+
+                    <div class="rm-date-select-wrap">
+                        <i class="ph ph-calendar-blank"></i>
+                        <select id="rm-date-filter" aria-label="Date range">
+                            <option value="all" selected>All dates</option>
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Rides Table -->
+                <section class="rm-table-card">
+                    <div class="responsive-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ride Detail</th>
+                                    <th>Driver</th>
+                                    <th>Route</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Seats</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rm-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="rm-pagination" id="rm-pagination"></div>
+            </section>
+        </main>
+  </div>
+
+  <!-- Row Action Menu -->
+  <div class="row-menu" id="rm-row-menu">
+    <button data-action="view-ride">View Ride Details</button>
+    <button data-action="view-driver">View Driver Profile</button>
+  </div>
+
+<script src="AdminRideManagement.js"></script>
+<script src="adminAuth.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,420 @@
+/* Admin Ride Management page styles matching Figma Design */
+
+main.main-content {
+  padding: 22px 28px 40px !important;
+  background-color: #fafafa;
+}
+
+.rm-body {
+  width: 100%;
+  height: auto;
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rm-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #9ca3af;
+}
+
+.rm-breadcrumb .rm-current {
+  color: #34a853;
+  font-weight: 600;
+}
+
+.rm-page-header h3 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 3px;
+  letter-spacing: -0.01em;
+}
+
+.rm-page-header p {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+/* 4 Equal-Height KPI Cards */
+.rm-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1120px) {
+  .rm-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  main.main-content {
+    padding: 16px 14px 32px !important;
+  }
+
+  .rm-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rm-stat-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+
+.rm-stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rm-stat-title {
+  font-size: 12.5px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.rm-stat-card h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.15;
+}
+
+.rm-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  color: #16a34a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.rm-stat-trend {
+  font-size: 12px;
+  font-weight: 500;
+  color: #16a34a;
+}
+
+.rm-muted {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+/* Filter Pills & Date Control Row */
+.rm-filter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rm-tab-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rm-tab-btn {
+  height: 32px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.rm-tab-btn:hover:not(.active) {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.rm-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rm-tab-btn.active {
+  background-color: #34a853;
+  border-color: #34a853;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.rm-tab-btn.active .rm-tab-count {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.rm-date-select-wrap {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0 11px;
+  color: #374151;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+}
+
+.rm-date-select-wrap select {
+  border: none;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #374151;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Crisp Table Card Matching Figma */
+.rm-table-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rm-table-card .responsive-table {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04) !important;
+  overflow-x: auto !important;
+  padding: 0 !important;
+}
+
+.rm-table-card table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  color: #374151;
+}
+
+.rm-table-card th {
+  font-weight: 500;
+  font-size: 12px;
+  color: #6b7280;
+  padding: 13px 20px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f3f5;
+  white-space: nowrap;
+}
+
+.rm-table-card td {
+  padding: 13px 20px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.rm-table-card tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rm-table-card tbody tr:hover {
+  background-color: #fafafa;
+}
+
+.rm-table-card tbody tr.rm-empty-row:hover {
+  background-color: transparent;
+}
+
+.rm-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rm-cell-primary {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.rm-cell-sub {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.rm-rating-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.rm-rating-sub i {
+  color: #f59e0b;
+  font-size: 12px;
+}
+
+.rm-rating-score {
+  color: #d97706;
+  font-weight: 600;
+}
+
+.rm-seats-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #111827;
+}
+
+.rm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rm-status-pill.active {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+.rm-status-pill.upcoming {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+.rm-status-pill.completed {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+}
+
+.rm-status-pill.cancelled {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+.rm-actions-btn {
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.rm-actions-btn:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.rm-empty-row td {
+  text-align: center;
+  color: #9ca3af;
+  padding: 48px 16px;
+  font-size: 13px;
+}
+
+.rm-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.rm-pagination .pagination-info {
+  font-size: 12.5px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.rm-pagination .pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rm-pagination .page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rm-pagination .page-btn:hover:not(:disabled):not(.active) {
+  background-color: #f3f4f6;
+}
+
+.rm-pagination .page-btn.active {
+  background-color: #dcfce7;
+  border-color: #bbf7d0;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.rm-pagination .page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
