@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Passenger Details</title>
+    <title>Users &amp; verification - Passenger Details</title>
     <link rel="icon" type="image/png" href="Assets/Ecologo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,12 +11,11 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
     <link rel="stylesheet" href="AdminUserDashboard.css">
-    <link rel="stylesheet" href="AdminVerificationPage.css">
     <link rel="stylesheet" href="AdminMainDashboardint.css">
-    <link rel="stylesheet" href="DriverDetail.css">
+    <link rel="stylesheet" href="UserDetail.css">
 <link rel="stylesheet" href="AdminResponsive.css">
 </head>
-<body>
+<body data-user-type="passenger">
 
   <div class="dashboard-container">
 
@@ -44,7 +43,7 @@
 
         <header class="top-header">
             <div class="top-tab">
-                <h2>Passenger Details</h2>
+                <h2>Users &amp; verification</h2>
                 <div class="header-right">
                     <div class="notification-bell" id="notif-bell">
                         <i class="ph ph-bell"></i>
@@ -72,80 +71,11 @@
             <a href="AdminLogin.html"><i class="ph ph-sign-out"></i> Logout</a>
         </div>
 
-        <section class="body-all driver-body">
-
-            <a href="AdminUserDashboard.html" class="back-link"><i class="ph ph-arrow-left"></i> Back to Users</a>
-
-            <!-- Profile card -->
-            <div class="driver-profile-card">
-                <img src="Assets/Driver.jpg" alt="" class="driver-avatar" id="passenger-avatar">
-                <div class="driver-profile-main">
-                    <h3 id="passenger-name">—</h3>
-                    <p id="passenger-id">—</p>
-                    <span class="status" id="passenger-status">—</span>
-                </div>
-                <div class="driver-detail-grid">
-                    <div><span class="detail-label">Phone</span><span class="detail-value" id="passenger-phone">—</span></div>
-                    <div><span class="detail-label">Email</span><span class="detail-value" id="passenger-email">—</span></div>
-                    <div><span class="detail-label">Joined</span><span class="detail-value" id="passenger-joined">—</span></div>
-                    <div><span class="detail-label">Total Rides</span><span class="detail-value" id="passenger-rides">—</span></div>
-                    <div><span class="detail-label">Rating</span><span class="detail-value" id="passenger-rating">—</span></div>
-                    <div><span class="detail-label">Preferred Payment</span><span class="detail-value" id="passenger-payment">—</span></div>
-                </div>
-                <div class="driver-profile-actions">
-                    <button class="btn-approve" id="verify-passenger-btn"><i class="ph ph-check-circle"></i> Verify</button>
-                    <button class="btn-suspend" id="suspend-passenger-btn"><i class="ph ph-prohibit"></i> Suspend</button>
-                </div>
-            </div>
-
-            <div class="driver-columns">
-                <div class="driver-col-left">
-                    <!-- Ride history (replaces Documents & Verification, which
-                         doesn't apply to passengers) -->
-                    <section class="table-container driver-panel">
-                        <div class="table-header">
-                            <div><h3>Ride History</h3><p class="text-muted">Recent trips taken by this passenger</p></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr><th>RIDE ID</th><th>ROUTE</th><th>DRIVER</th><th>DATE</th><th>FARE</th><th>STATUS</th></tr>
-                                </thead>
-                                <tbody id="passenger-rides-body"></tbody>
-                            </table>
-                        </div>
-                    </section>
-
-                    <!-- Payment history -->
-                    <section class="table-container driver-panel">
-                        <div class="table-header">
-                            <div><h3>Payment History</h3><p class="text-muted">Recent transactions on this account</p></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr><th>TRANSACTION ID</th><th>DATE</th><th>METHOD</th><th>AMOUNT</th><th>STATUS</th></tr>
-                                </thead>
-                                <tbody id="passenger-payments-body"></tbody>
-                            </table>
-                        </div>
-                    </section>
-                </div>
-
-                <div class="driver-col-right">
-                    <section class="table-container driver-panel">
-                        <h3 class="panel-title-plain">Notes</h3>
-                        <p class="muted-text" id="passenger-notes">No admin notes for this passenger.</p>
-                        <button class="btn-add-note" id="add-passenger-note-btn">Add Note</button>
-                    </section>
-                </div>
-            </div>
-
-        </section>
+        <section class="body-all ud-body" id="user-detail-root"></section>
       </main>
   </div>
 
-<script src="PassengerDetail.js"></script>
+<script src="UserDetail.js"></script>
 <script src="adminAuth.js"></script>
 </body>
 </html>

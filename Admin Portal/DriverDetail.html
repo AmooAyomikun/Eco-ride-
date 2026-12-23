@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Driver Details</title>
+    <title>Users &amp; verification - Driver Details</title>
     <link rel="icon" type="image/png" href="Assets/Ecologo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,12 +11,11 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
     <link rel="stylesheet" href="AdminUserDashboard.css">
-    <link rel="stylesheet" href="AdminVerificationPage.css">
     <link rel="stylesheet" href="AdminMainDashboardint.css">
-    <link rel="stylesheet" href="DriverDetail.css">
+    <link rel="stylesheet" href="UserDetail.css">
 <link rel="stylesheet" href="AdminResponsive.css">
 </head>
-<body>
+<body data-user-type="driver">
 
   <div class="dashboard-container">
 
@@ -44,7 +43,7 @@
 
         <header class="top-header">
             <div class="top-tab">
-                <h2>Driver Details</h2>
+                <h2>Users &amp; verification</h2>
                 <div class="header-right">
                     <div class="notification-bell" id="notif-bell">
                         <i class="ph ph-bell"></i>
@@ -72,79 +71,11 @@
             <a href="AdminLogin.html"><i class="ph ph-sign-out"></i> Logout</a>
         </div>
 
-        <section class="body-all driver-body">
-
-            <a href="AdminUserDashboard.html" class="back-link"><i class="ph ph-arrow-left"></i> Back to Users</a>
-
-            <!-- Profile card -->
-            <div class="driver-profile-card">
-                <img src="Assets/Driver.jpg" alt="" class="driver-avatar" id="driver-avatar">
-                <div class="driver-profile-main">
-                    <h3 id="driver-name">—</h3>
-                    <p id="driver-id">—</p>
-                    <span class="status" id="driver-status">—</span>
-                </div>
-                <div class="driver-detail-grid">
-                    <div><span class="detail-label">Phone</span><span class="detail-value" id="driver-phone">—</span></div>
-                    <div><span class="detail-label">Email</span><span class="detail-value" id="driver-email">—</span></div>
-                    <div><span class="detail-label">Joined</span><span class="detail-value" id="driver-joined">—</span></div>
-                    <div><span class="detail-label">Total Rides</span><span class="detail-value" id="driver-rides">—</span></div>
-                    <div><span class="detail-label">Rating</span><span class="detail-value" id="driver-rating">—</span></div>
-                    <div><span class="detail-label">Vehicle</span><span class="detail-value" id="driver-vehicle">—</span></div>
-                </div>
-                <div class="driver-profile-actions">
-                    <button class="btn-approve" id="approve-driver-btn"><i class="ph ph-check-circle"></i> Approve</button>
-                    <button class="btn-suspend" id="suspend-driver-btn"><i class="ph ph-prohibit"></i> Suspend</button>
-                </div>
-            </div>
-
-            <div class="driver-columns">
-                <div class="driver-col-left">
-                    <!-- Documents / Verification -->
-                    <section class="table-container driver-panel">
-                        <div class="table-header">
-                            <div><h3>Documents &amp; Verification</h3><p class="text-muted">Submitted identity and license documents</p></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr><th>DOCUMENT</th><th>SUBMITTED ON</th><th>EXPIRY DATE</th><th>LICENSE ID</th><th>STATUS</th></tr>
-                                </thead>
-                                <tbody id="driver-documents-body"></tbody>
-                            </table>
-                        </div>
-                    </section>
-
-                    <!-- Recent trips -->
-                    <section class="table-container driver-panel">
-                        <div class="table-header">
-                            <div><h3>Recent Trips</h3><p class="text-muted">Last rides completed by this driver</p></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr><th>RIDE ID</th><th>ROUTE</th><th>DATE</th><th>FARE</th><th>STATUS</th></tr>
-                                </thead>
-                                <tbody id="driver-trips-body"></tbody>
-                            </table>
-                        </div>
-                    </section>
-                </div>
-
-                <div class="driver-col-right">
-                    <section class="table-container driver-panel">
-                        <h3 class="panel-title-plain">Notes</h3>
-                        <p class="muted-text" id="driver-notes">No admin notes for this driver.</p>
-                        <button class="btn-add-note" id="add-driver-note-btn">Add Note</button>
-                    </section>
-                </div>
-            </div>
-
-        </section>
+        <section class="body-all ud-body" id="user-detail-root"></section>
       </main>
   </div>
 
-<script src="DriverDetail.js"></script>
+<script src="UserDetail.js"></script>
 <script src="adminAuth.js"></script>
 </body>
 </html>

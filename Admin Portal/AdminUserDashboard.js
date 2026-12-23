@@ -146,7 +146,7 @@ function renderUsersTable() {
   }
 
   tbody.innerHTML = visible.map((u) => `
-    <tr data-id="${u.id}" data-role="${u.roleKey}">
+    <tr data-id="${u.id}" data-role="${u.roleKey}" data-name="${u.name}" style="cursor:pointer;">
       <td>
         <div class="uv-user-cell">
           <span class="uv-user-name">${u.name}</span>
@@ -161,6 +161,14 @@ function renderUsersTable() {
       <td class="actions" data-id="${u.id}" data-role="${u.roleKey}"><i class="ph-fill ph-dots-three-outline"></i></td>
     </tr>
   `).join("");
+
+  tbody.querySelectorAll("tr[data-id]").forEach((row) => {
+    row.addEventListener("click", (e) => {
+      if (e.target.closest(".actions")) return;
+      const detailPage = row.dataset.role === "driver" ? "DriverDetail.html" : "PassengerDetail.html";
+      window.location.href = `${detailPage}?id=${encodeURIComponent(row.dataset.id)}&name=${encodeURIComponent(row.dataset.name || "")}&view=profile`;
+    });
+  });
 
   tbody.querySelectorAll(".actions").forEach((cell) => {
     cell.addEventListener("click", (e) => {
@@ -441,9 +449,12 @@ function setupRowMenuActions() {
       const { user, type } = found;
       const endpoint = type === "driver" ? "drivers" : "passengers";
 
-      if (action === "view") {
+      if (action === "view-profile" || action === "view") {
         const detailPage = type === "driver" ? "DriverDetail.html" : "PassengerDetail.html";
-        window.location.href = `${detailPage}?id=${encodeURIComponent(user.id)}&name=${encodeURIComponent(user.name)}`;
+        window.location.href = `${detailPage}?id=${encodeURIComponent(user.id)}&name=${encodeURIComponent(user.name)}&view=profile`;
+      } else if (action === "view-verification") {
+        const detailPage = type === "driver" ? "DriverDetail.html" : "PassengerDetail.html";
+        window.location.href = `${detailPage}?id=${encodeURIComponent(user.id)}&name=${encodeURIComponent(user.name)}&view=verification`;
       } else if (action === "verify") {
         try {
           const res = await fetch(`${ADMIN_API_BASE}/admin/${endpoint}/${encodeURIComponent(user.id)}`, {
