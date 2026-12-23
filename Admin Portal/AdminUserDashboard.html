@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard: Users</title>
+    <title>Admin Dashboard: Users &amp; verification</title>
     <link rel="icon" type="image/png" href="Assets/Ecologo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,24 +35,14 @@
             </div>
             <nav class="nav-menu">
                 <a href="index.html"><i class="ph ph-squares-four"></i> Overview</a>
-                <a href="AdminUserDashboard.html" class="active"><i class="ph ph-user"></i> Users</a>
+                <a href="AdminUserDashboard.html" class="active"><i class="ph ph-user"></i> Users &amp; verification</a>
                 <a href="AdminBookingDashboard.html"><i class="ph ph-identification-card"></i> Bookings</a>
-                <a href="AdminVerificationPage.html"><i class="ph ph-identification-card"></i> Verification</a>
+                <a href="#ride-management" class="nav-coming-soon" data-coming-soon="Ride management"><i class="ph ph-car"></i> Ride management</a>
                 <a href="AdminPaymentPage.html"><i class="ph ph-wallet"></i> Payments</a>
+                <a href="#support-ticket" class="nav-coming-soon" data-coming-soon="Support &amp; ticket"><i class="ph ph-ticket"></i> Support &amp; ticket</a>
+                <a href="#report-analytics" class="nav-coming-soon" data-coming-soon="Report &amp; analytics"><i class="ph ph-chart-bar"></i> Report &amp; analytics</a>
                 <a href="AdminProfilePage.html"><i class="ph ph-gear-six"></i> Settings</a>
             </nav>
-            <div class="support-container">
-              <div class="support-card">
-                <div class="headset">
-                    <i class="ph ph-headset"></i>
-                    <div>
-                        <p>Need Help?</p>
-                    <span>Visit our support center</span>
-                    </div>
-                </div>
-                    <button class="btn-support" id="contact-support-btn">Contact Support</button>
-              </div>
-            </div>
             <div class="logout-btn">
                 <a href="AdminLogin.html"><i class="ph ph-sign-out"></i>Logout</a>
             </div>
@@ -64,19 +54,11 @@
             <!-- Top Header -->
         <header class="top-header">
             <div class="top-tab">
-                <h2>Users</h2>
+                <h2>Users &amp; verification</h2>
                 <div class="header-right">
                     <div class="notification-bell" id="notif-bell">
                         <i class="ph ph-bell"></i>
                         <span class="notif-dot" id="notif-dot"></span>
-                    </div>
-                    <div class="notification-bell" id="msg-bell">
-                        <i class="ph ph-chat-circle"></i>
-                        <span class="notif-dot" id="msg-dot"></span>
-                    </div>
-                    <div class="notification-bell" id="email-bell">
-                        <i class="ph ph-envelope"></i>
-                        <span class="notif-dot" id="email-dot"></span>
                     </div>
                     <div class="user-profile" id="admin-profile-toggle">
                         <img src="Assets/Admin.jpg" alt="Admin Avatar">
@@ -105,87 +87,148 @@
         </div>
 
         <section class="body-all">
-            <div class="users-tab-bar" role="tablist" aria-label="User type switcher">
-                <button type="button" class="users-tab-btn active" data-tab="drivers" role="tab" aria-selected="true">Driver</button>
-                <button type="button" class="users-tab-btn" data-tab="passengers" role="tab" aria-selected="false">Passenger</button>
+            <div class="uv-breadcrumb">
+                <span>Admin</span>
+                <span class="uv-sep">/</span>
+                <span class="uv-current">Users &amp; verification</span>
             </div>
 
-            <!-- Drivers Panel -->
-            <div class="users-tab-panel active" id="drivers-panel" role="tabpanel">
-                <div class="section-header">
-                    <div class="section-title">
-                        <h3>Drivers</h3>
-                        <p>Private car owners registered as commuter drivers</p>
-                    </div>
-                    <div class="search-box">
-                        <input type="text" id="drivers-search" placeholder="Search by name or phone...">
-                        <i class="ph ph-magnifying-glass"></i>
-                    </div>
+            <div class="uv-page-header">
+                <div>
+                    <h3>Users &amp; verification</h3>
+                    <p>Manage all users on Ecoride</p>
                 </div>
-                <section class="table-section">
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Phone No</th>
-                                    <th>Email</th>
-                                    <th>Joined</th>
-                                    <th>Rides</th>
-                                    <th>Rating</th>
-                                    <th>Status</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="drivers-table-body"></tbody>
-                        </table>
-                    </div>
-                </section>
-                <div class="users-pagination" id="drivers-pagination"></div>
+                <div class="uv-page-actions">
+                    <button type="button" class="btn-export-users" id="export-users-btn">Export users</button>
+                    <button type="button" class="btn-add-user" id="add-user-btn">Add user</button>
+                </div>
             </div>
 
-            <!-- Passengers Panel -->
-            <div class="users-tab-panel" id="passengers-panel" role="tabpanel">
-                <div class="section-header">
-                    <div class="section-title">
-                        <h3>Passengers</h3>
-                        <p>Registered commuters using the platform</p>
+            <!-- Verification & User Stats Grid -->
+            <section class="uv-stats-grid">
+                <div class="uv-stat-card">
+                    <div class="uv-stat-header">
+                        <div>
+                            <p class="uv-stat-title">Total Verifications</p>
+                            <h3 id="stat-total-verifications">0</h3>
+                        </div>
+                        <div class="uv-icon-circle uv-icon-total"><i class="ph ph-users"></i></div>
                     </div>
-                    <div class="search-box">
-                        <input type="text" id="passengers-search" placeholder="Search by name or phone...">
+                    <p class="uv-stat-trend uv-trend-green">0% <span class="uv-muted">vs last 7 days</span></p>
+                </div>
+
+                <div class="uv-stat-card">
+                    <div class="uv-stat-header">
+                        <div>
+                            <p class="uv-stat-title">Pending</p>
+                            <h3 id="stat-pending-verifications">0</h3>
+                        </div>
+                        <div class="uv-icon-circle uv-icon-pending"><i class="ph-fill ph-hourglass"></i></div>
+                    </div>
+                    <p class="uv-stat-trend uv-trend-green">0% <span class="uv-muted">vs last 7 days</span></p>
+                </div>
+
+                <div class="uv-stat-card">
+                    <div class="uv-stat-header">
+                        <div>
+                            <p class="uv-stat-title">Confirmed</p>
+                            <h3 id="stat-confirmed-verifications">0</h3>
+                        </div>
+                        <div class="uv-icon-circle uv-icon-confirmed"><i class="ph-fill ph-thumbs-up"></i></div>
+                    </div>
+                    <p class="uv-stat-trend uv-trend-green">0% <span class="uv-muted">vs last 7 days</span></p>
+                </div>
+
+                <div class="uv-stat-card">
+                    <div class="uv-stat-header">
+                        <div>
+                            <p class="uv-stat-title">Denied</p>
+                            <h3 id="stat-denied-verifications">0</h3>
+                        </div>
+                        <div class="uv-icon-circle uv-icon-denied"><i class="ph-fill ph-thumbs-down"></i></div>
+                    </div>
+                    <p class="uv-stat-trend uv-trend-red">0% <span class="uv-muted">vs last 7 days</span></p>
+                </div>
+            </section>
+
+            <!-- Role Filter Tabs + Date Filter -->
+            <div class="uv-role-row">
+                <div class="users-tab-bar" role="tablist" aria-label="User role filter">
+                    <button type="button" class="users-tab-btn active" data-role="all" role="tab" aria-selected="true">
+                        All users <span class="tab-count" id="count-all">0</span>
+                    </button>
+                    <button type="button" class="users-tab-btn" data-role="driver" role="tab" aria-selected="false">
+                        Drivers <span class="tab-count" id="count-drivers">0</span>
+                    </button>
+                    <button type="button" class="users-tab-btn" data-role="passenger" role="tab" aria-selected="false">
+                        Passengers <span class="tab-count" id="count-passengers">0</span>
+                    </button>
+                </div>
+
+                <div class="uv-date-select-wrap">
+                    <i class="ph ph-calendar-blank"></i>
+                    <select id="date-range-filter" aria-label="Date range">
+                        <option value="all" selected>All dates</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Search & Attribute Filters -->
+            <div class="uv-toolbar">
+                <div class="uv-toolbar-left">
+                    <div class="uv-search-box">
+                        <input type="text" id="users-search" placeholder="Search by name or phone...">
                         <i class="ph ph-magnifying-glass"></i>
                     </div>
+                    <select id="status-filter" class="uv-select" aria-label="Filter by status">
+                        <option value="all">All status</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="suspended">Suspended</option>
+                    </select>
+                    <select id="verification-filter" class="uv-select" aria-label="Filter by verification">
+                        <option value="all">All verification</option>
+                        <option value="verified">Verified</option>
+                        <option value="not_verified">Not Verified</option>
+                    </select>
                 </div>
-                <section class="table-section">
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Phone No</th>
-                                    <th>Email</th>
-                                    <th>Joined</th>
-                                    <th>Rides</th>
-                                    <th>Rating</th>
-                                    <th>Status</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody id="passengers-table-body"></tbody>
-                        </table>
-                    </div>
-                </section>
-                <div class="users-pagination" id="passengers-pagination"></div>
+                <button type="button" class="btn-filter-outline" id="filter-reset-btn">Filter</button>
             </div>
+
+            <!-- Unified Users & Verification Table -->
+            <section class="table-section uv-table-card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Phone number</th>
+                                <th>Verification</th>
+                                <th>Joined</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="users-pagination" id="users-pagination"></div>
         </section>
       </main>
   </div>
 
-<!-- Row-action dropdown menu (shared by all ••• buttons in both tables) -->
+<!-- Row-action dropdown menu (shared by all ••• buttons in the table) -->
 <div class="row-menu" id="user-row-menu">
   <button data-action="view">View Details</button>
   <button data-action="verify">Approve / Verify</button>
-  <button data-action="suspend">Suspend</button>
+  <button data-action="suspend">Suspend / Reject</button>
 </div>
 
 <script src="AdminUserDashboard.js"></script>

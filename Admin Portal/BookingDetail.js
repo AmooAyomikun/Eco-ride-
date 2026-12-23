@@ -132,9 +132,12 @@ function setupMiscControls(booking) {
     // TODO: replace with a real PATCH .../admin/bookings/:id/flag call.
     alert(`Booking ${booking.rideId} flagged for review (mock — no backend call made yet).`);
   });
-  document.getElementById("contact-support-btn").addEventListener("click", () => {
-    alert("Contact Support is coming soon.");
-  });
+  const supportBtn = document.getElementById("contact-support-btn");
+  if (supportBtn) {
+    supportBtn.addEventListener("click", () => {
+      alert("Contact Support is coming soon.");
+    });
+  }
 }
 
 // ---------------------------------------------------------------

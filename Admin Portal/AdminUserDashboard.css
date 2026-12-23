@@ -285,45 +285,336 @@ body {
 .body-all {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
+}
+
+.uv-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #9ca3af;
+}
+
+.uv-breadcrumb .uv-current {
+    color: #34a853;
+    font-weight: 600;
+}
+
+.uv-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.uv-page-header h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.uv-page-header p {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.uv-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-export-users {
+    background-color: #34a853;
+    color: #ffffff;
+    border: 1px solid #34a853;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-export-users:hover {
+    background-color: #2c8f46;
+}
+
+.btn-add-user {
+    background-color: #ffffff;
+    color: #111827;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn-add-user:hover {
+    background-color: #f9fafb;
+    border-color: #9ca3af;
+}
+
+.uv-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 1120px) {
+    .uv-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .uv-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.uv-stat-card {
+    background-color: #ffffff;
+    border: 1px solid #e7ece9;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.uv-stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.uv-stat-title {
+    font-size: 13px;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.uv-stat-card h3 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.uv-icon-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.uv-icon-total {
+    background-color: #dcfce7;
+    color: #22c55e;
+}
+
+.uv-icon-pending {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.uv-icon-confirmed {
+    background-color: #d1fae5;
+    color: #16a34a;
+}
+
+.uv-icon-denied {
+    background-color: #fee2e2;
+    color: #ef4444;
+}
+
+.uv-stat-trend {
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.uv-trend-green {
+    color: #16a34a;
+}
+
+.uv-trend-red {
+    color: #ef4444;
+}
+
+.uv-muted {
+    color: #9ca3af;
+    font-weight: 400;
+}
+
+.uv-role-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
 }
 
 .users-tab-bar {
     display: inline-flex;
     align-items: center;
-    background-color: #eceeed;
-    border-radius: 999px;
-    padding: 4px;
-    gap: 4px;
-    width: fit-content;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .users-tab-btn {
-    border: none;
-    background: transparent;
-    color: #111827;
-    font-size: 14px;
+    border: 1px solid #e7ece9;
+    background-color: #f3f4f6;
+    color: #374151;
+    font-size: 13px;
     font-weight: 500;
-    padding: 8px 22px;
+    padding: 7px 14px;
     border-radius: 999px;
     cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.users-tab-btn .tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 11px;
+    font-weight: 600;
 }
 
 .users-tab-btn.active {
     background-color: #34a853;
+    border-color: #34a853;
     color: #ffffff;
     font-weight: 600;
 }
 
-.users-tab-panel {
-    display: none;
-    flex-direction: column;
-    gap: 14px;
+.users-tab-btn.active .tab-count {
+    background-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
 }
 
-.users-tab-panel.active {
+.uv-date-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #ffffff;
+    border: 1px solid #e7ece9;
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: #374151;
+}
+
+.uv-date-select-wrap select {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    outline: none;
+    cursor: pointer;
+}
+
+.uv-toolbar {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.uv-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+}
+
+.uv-search-box {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+.uv-search-box input {
+    width: 100%;
+    height: 38px;
+    padding: 0 38px 0 14px;
+    border: 1px solid #e7ece9;
+    border-radius: 999px;
+    background-color: #ffffff;
+    font-size: 13px;
+    color: #111827;
+    outline: none;
+}
+
+.uv-search-box input:focus {
+    border-color: #34a853;
+}
+
+.uv-search-box i {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.uv-select {
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #e7ece9;
+    border-radius: 999px;
+    background-color: #ffffff;
+    font-size: 13px;
+    color: #374151;
+    outline: none;
+    cursor: pointer;
+}
+
+.uv-select:focus {
+    border-color: #34a853;
+}
+
+.btn-filter-outline {
+    height: 38px;
+    padding: 0 22px;
+    border-radius: 8px;
+    border: 1px solid #34a853;
+    background-color: #ffffff;
+    color: #34a853;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-filter-outline:hover {
+    background-color: #ecfdf5;
 }
 
 .table-section {
@@ -332,6 +623,110 @@ body {
     border-radius: 16px;
     overflow: hidden;
     margin-top: 0;
+}
+
+.uv-user-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.uv-user-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.uv-user-email {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.uv-phone-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    color: #374151;
+    font-size: 13.5px;
+}
+
+.uv-phone-cell i {
+    color: #111827;
+    font-size: 15px;
+}
+
+.role-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.role-pill.driver {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.role-pill.passenger {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.verify-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.verify-pill.verified {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.verify-pill.not-verified {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-pill.active {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.status-pill.pending {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.status-pill.upcoming {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.status-pill.suspended {
+    background-color: #fee2e2;
+    color: #dc2626;
 }
 
 .section-header {

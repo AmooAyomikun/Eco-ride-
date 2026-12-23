@@ -7,6 +7,7 @@
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders(extra = {}) {
   const token = localStorage.getItem("ecoride_admin_token");
@@ -18,37 +19,17 @@ function getAdminHeaders(extra = {}) {
 
 const PAGE_SIZE = 10;
 
-const NAMES = ["Tunde Fashola", "Yemi Soyinka", "Kelechi Obi", "Ngozi Adeyemi", "Chuka Nwankwo", "Bisi Adekunle", "Femi Balogun", "Amara Okeke", "Segun Okafor", "Ijeoma Eze", "Musa Bello", "Halima Sani"];
-const STATUSES = ["pending", "flagged", "flagged-red"];
-const STATUS_LABELS = { pending: "Pending", flagged: "Verified", "flagged-red": "Flagged" };
-
-function generateMockUsers(count, seedOffset) {
-  const users = [];
-  for (let i = 0; i < count; i++) {
-    const idx = i + seedOffset;
-    const name = NAMES[idx % NAMES.length];
-    users.push({
-      id: `USR-${1000 + idx}`,
-      name,
-      phone: `+234 8${String(10000000 + idx * 733).slice(0, 8)}`,
-      email: `${name.split(" ")[0].toLowerCase()}.${name.split(" ")[1].toLowerCase()}@email.com`,
-      joined: "2026-05-15",
-      rides: 100 + (idx * 7) % 60,
-      rating: (4.2 + (idx % 8) * 0.1).toFixed(1),
-      status: STATUSES[idx % STATUSES.length],
-    });
-  }
-  return users;
-}
-
 const state = {
   drivers: [],
   passengers: [],
-  activeTab: "drivers",
-  driversSearch: "",
-  passengersSearch: "",
-  driversPage: 1,
-  passengersPage: 1,
+  allUsers: [],
+  verificationCounts: { total: 0, pending: 0, confirmed: 0, denied: 0 },
+  roleFilter: "all",
+  dateDays: "all",
+  search: "",
+  statusFilter: "all",
+  verificationFilter: "all",
+  currentPage: 1,
 };
 
 function getPageNumbers(current, total) {
@@ -65,8 +46,8 @@ function getPageNumbers(current, total) {
   return pages;
 }
 
-function renderPagination(paginationId, totalItems, currentPage, noun, onPageChange) {
-  const container = document.getElementById(paginationId);
+function renderPagination(totalItems, currentPage) {
+  const container = document.getElementById("users-pagination");
   if (!container) return;
 
   if (totalItems === 0) {
@@ -83,9 +64,9 @@ function renderPagination(paginationId, totalItems, currentPage, noun, onPageCha
   const pages = getPageNumbers(safePage, totalPages);
 
   container.innerHTML = `
-    <span class="pagination-info">Showing ${start}–${end} of ${totalItems} ${noun}</span>
+    <span class="pagination-info">Showing ${start}–${end} of ${totalItems.toLocaleString()} Users</span>
     <div class="pagination-controls">
-      <button type="button" class="page-btn" data-page="${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>Prev</button>
+      <button type="button" class="page-btn" data-page="${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>Previous</button>
       ${pages.map((p) =>
         p === "..."
           ? `<span class="page-ellipsis">...</span>`
@@ -100,126 +81,212 @@ function renderPagination(paginationId, totalItems, currentPage, noun, onPageCha
       if (btn.disabled) return;
       const targetPage = Number(btn.dataset.page);
       if (targetPage >= 1 && targetPage <= totalPages && targetPage !== safePage) {
-        onPageChange(targetPage);
+        state.currentPage = targetPage;
+        renderUsersTable();
+        const card = document.querySelector(".uv-table-card");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   });
 }
 
-// ---------------------------------------------------------------
-// Render a user table + 10-per-page pagination
-// ---------------------------------------------------------------
-function renderUserTable({ tbodyId, paginationId, users, searchTerm, currentPage, setPage, noun }) {
-  const tbody = document.getElementById(tbodyId);
+function getFilteredUsers() {
+  const q = state.search.trim().toLowerCase();
+  const now = Date.now();
+  const maxAgeMs = state.dateDays !== "all" ? Number(state.dateDays) * 86400000 : null;
+
+  return state.allUsers.filter((u) => {
+    if (state.roleFilter !== "all" && u.roleKey !== state.roleFilter) return false;
+    if (state.statusFilter !== "all" && u.statusKey !== state.statusFilter) return false;
+    if (state.verificationFilter !== "all" && u.verificationKey !== state.verificationFilter) return false;
+    if (maxAgeMs && u.createdAtMs && now - u.createdAtMs > maxAgeMs) return false;
+    if (q) {
+      const hay = `${u.name} ${u.email} ${u.phone}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function updateCountsAndStats() {
+  const allCount = state.allUsers.length;
+  const driverCount = state.drivers.length;
+  const passengerCount = state.passengers.length;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = Number(val || 0).toLocaleString();
+  };
+
+  setText("count-all", allCount);
+  setText("count-drivers", driverCount);
+  setText("count-passengers", passengerCount);
+
+  setText("stat-total-verifications", state.verificationCounts.total);
+  setText("stat-pending-verifications", state.verificationCounts.pending);
+  setText("stat-confirmed-verifications", state.verificationCounts.confirmed);
+  setText("stat-denied-verifications", state.verificationCounts.denied);
+}
+
+function renderUsersTable() {
+  const tbody = document.getElementById("users-table-body");
   if (!tbody) return;
 
-  const filtered = users.filter((u) =>
-    searchTerm === "" ||
-    u.name.toLowerCase().includes(searchTerm) ||
-    u.phone.toLowerCase().includes(searchTerm) ||
-    u.email.toLowerCase().includes(searchTerm)
-  );
-
+  const filtered = getFilteredUsers();
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(Math.max(1, currentPage), totalPages);
-  if (safePage !== currentPage) setPage(safePage);
+  if (state.currentPage > totalPages) state.currentPage = totalPages;
 
-  const startIdx = (safePage - 1) * PAGE_SIZE;
+  const startIdx = (state.currentPage - 1) * PAGE_SIZE;
   const visible = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
   if (visible.length === 0) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">No matching users.</td></tr>`;
-    renderPagination(paginationId, 0, 1, noun, setPage);
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No matching users or verifications yet.</td></tr>`;
+    renderPagination(0, 1);
     return;
   }
 
   tbody.innerHTML = visible.map((u) => `
-    <tr data-id="${u.id}">
-      <td class="user-td"><img src="Assets/Driver.jpg" alt=""> ${u.name}</td>
-      <td>${u.phone}</td>
-      <td>${u.email}</td>
+    <tr data-id="${u.id}" data-role="${u.roleKey}">
+      <td>
+        <div class="uv-user-cell">
+          <span class="uv-user-name">${u.name}</span>
+          <span class="uv-user-email">${u.email}</span>
+        </div>
+      </td>
+      <td><span class="role-pill ${u.roleKey}">${u.roleLabel}</span></td>
+      <td><span class="uv-phone-cell"><i class="ph ph-phone"></i> ${u.phone}</span></td>
+      <td><span class="verify-pill ${u.verificationKey === "verified" ? "verified" : "not-verified"}">${u.verificationLabel}</span></td>
       <td>${u.joined}</td>
-      <td>${u.rides}</td>
-      <td class="rating"><i class="ph-fill ph-star"></i> ${u.rating}</td>
-      <td><span class="status ${u.status}">${STATUS_LABELS[u.status] || "Pending"}</span></td>
-      <td class="actions" data-id="${u.id}"><i class="ph-fill ph-dots-three-outline"></i></td>
+      <td><span class="status-pill ${u.statusKey}">${u.statusLabel}</span></td>
+      <td class="actions" data-id="${u.id}" data-role="${u.roleKey}"><i class="ph-fill ph-dots-three-outline"></i></td>
     </tr>
   `).join("");
 
   tbody.querySelectorAll(".actions").forEach((cell) => {
-    cell.addEventListener("click", (e) => openRowMenu(e.currentTarget, cell.dataset.id));
+    cell.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openRowMenu(e.currentTarget, cell.dataset.id, cell.dataset.role);
+    });
   });
 
-  renderPagination(paginationId, filtered.length, safePage, noun, (nextPage) => {
-    setPage(nextPage);
-    renderAll();
-    const panel = tbody.closest(".users-tab-panel");
-    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  renderPagination(filtered.length, state.currentPage);
 }
 
 function renderAll() {
-  renderUserTable({
-    tbodyId: "drivers-table-body",
-    paginationId: "drivers-pagination",
-    users: state.drivers,
-    searchTerm: state.driversSearch,
-    currentPage: state.driversPage,
-    setPage: (p) => { state.driversPage = p; },
-    noun: state.drivers.length === 1 ? "driver" : "drivers",
-  });
-  renderUserTable({
-    tbodyId: "passengers-table-body",
-    paginationId: "passengers-pagination",
-    users: state.passengers,
-    searchTerm: state.passengersSearch,
-    currentPage: state.passengersPage,
-    setPage: (p) => { state.passengersPage = p; },
-    noun: state.passengers.length === 1 ? "passenger" : "passengers",
-  });
+  updateCountsAndStats();
+  renderUsersTable();
 }
 
-// ---------------------------------------------------------------
-// Search & Tabs
-// ---------------------------------------------------------------
-function setupTabs() {
-  const tabBtns = document.querySelectorAll(".users-tab-btn[data-tab]");
-  const panels = {
-    drivers: document.getElementById("drivers-panel"),
-    passengers: document.getElementById("passengers-panel"),
-  };
-  tabBtns.forEach((btn) => {
+function setupFiltersAndTabs() {
+  document.querySelectorAll(".users-tab-btn[data-role]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      state.activeTab = target;
-      tabBtns.forEach((b) => {
-        const isActive = b.dataset.tab === target;
+      state.roleFilter = btn.dataset.role || "all";
+      state.currentPage = 1;
+      document.querySelectorAll(".users-tab-btn[data-role]").forEach((b) => {
+        const isActive = b === btn;
         b.classList.toggle("active", isActive);
         b.setAttribute("aria-selected", String(isActive));
       });
-      Object.entries(panels).forEach(([key, panel]) => {
-        if (panel) panel.classList.toggle("active", key === target);
-      });
       closeRowMenu();
+      renderUsersTable();
     });
   });
-}
 
-function setupSearch() {
-  const dSearch = document.getElementById("drivers-search");
-  const pSearch = document.getElementById("passengers-search");
-  if (dSearch) {
-    dSearch.addEventListener("input", (e) => {
-      state.driversSearch = e.target.value.trim().toLowerCase();
-      state.driversPage = 1;
-      renderAll();
+  const searchInput = document.getElementById("users-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value || "";
+      state.currentPage = 1;
+      renderUsersTable();
     });
   }
-  if (pSearch) {
-    pSearch.addEventListener("input", (e) => {
-      state.passengersSearch = e.target.value.trim().toLowerCase();
-      state.passengersPage = 1;
-      renderAll();
+
+  const statusSel = document.getElementById("status-filter");
+  if (statusSel) {
+    statusSel.addEventListener("change", (e) => {
+      state.statusFilter = e.target.value || "all";
+      state.currentPage = 1;
+      renderUsersTable();
+    });
+  }
+
+  const verSel = document.getElementById("verification-filter");
+  if (verSel) {
+    verSel.addEventListener("change", (e) => {
+      state.verificationFilter = e.target.value || "all";
+      state.currentPage = 1;
+      renderUsersTable();
+    });
+  }
+
+  const dateSel = document.getElementById("date-range-filter");
+  if (dateSel) {
+    dateSel.addEventListener("change", (e) => {
+      state.dateDays = e.target.value || "all";
+      state.currentPage = 1;
+      renderUsersTable();
+    });
+  }
+
+  const filterBtn = document.getElementById("filter-reset-btn");
+  if (filterBtn) {
+    filterBtn.addEventListener("click", () => {
+      const hasActiveFilters =
+        state.search.trim() !== "" ||
+        state.statusFilter !== "all" ||
+        state.verificationFilter !== "all" ||
+        state.dateDays !== "all" ||
+        state.roleFilter !== "all";
+
+      if (hasActiveFilters) {
+        state.roleFilter = "all";
+        state.search = "";
+        state.statusFilter = "all";
+        state.verificationFilter = "all";
+        state.dateDays = "all";
+        state.currentPage = 1;
+        if (searchInput) searchInput.value = "";
+        if (statusSel) statusSel.value = "all";
+        if (verSel) verSel.value = "all";
+        if (dateSel) dateSel.value = "all";
+        document.querySelectorAll(".users-tab-btn[data-role]").forEach((b) => {
+          const isAll = b.dataset.role === "all";
+          b.classList.toggle("active", isAll);
+          b.setAttribute("aria-selected", String(isAll));
+        });
+      }
+      renderUsersTable();
+    });
+  }
+
+  const exportBtn = document.getElementById("export-users-btn");
+  if (exportBtn) {
+    exportBtn.addEventListener("click", () => {
+      const rows = getFilteredUsers();
+      if (rows.length === 0) {
+        alert("No users available to export yet.");
+        return;
+      }
+      const escapeCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["Name", "Email", "Role", "Phone", "Verification", "Joined", "Status"];
+      const lines = [
+        header.map(escapeCsv).join(","),
+        ...rows.map((u) => [u.name, u.email, u.roleLabel, u.phone, u.verificationLabel, u.joined, u.statusLabel].map(escapeCsv).join(",")),
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ecoride-users-verification.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const addBtn = document.getElementById("add-user-btn");
+  if (addBtn) {
+    addBtn.addEventListener("click", () => {
+      alert("Users register directly via the EcoRide mobile app or corporate onboarding flow. A dedicated Admin user-creation endpoint is not yet available.");
     });
   }
 }
@@ -228,62 +295,85 @@ function setupSearch() {
 // Row-action menu (View Details / Approve-Verify / Suspend)
 // ---------------------------------------------------------------
 function findUserById(id) {
-  const driver = state.drivers.find((u) => u.id === id);
+  const driver = state.drivers.find((u) => String(u.id) === String(id));
   if (driver) return { user: driver, type: "driver" };
-  const passenger = state.passengers.find((u) => u.id === id);
+  const passenger = state.passengers.find((u) => String(u.id) === String(id));
   if (passenger) return { user: passenger, type: "passenger" };
   return null;
 }
 
-function openRowMenu(anchorEl, id) {
+function openRowMenu(anchorEl, id, roleKey) {
   const menu = document.getElementById("user-row-menu");
   const rect = anchorEl.getBoundingClientRect();
   menu.style.top = `${rect.bottom + window.scrollY + 4}px`;
-  menu.style.left = `${rect.left + window.scrollX - 130}px`;
+  menu.style.left = `${Math.max(12, rect.left + window.scrollX - 130)}px`;
   menu.classList.add("open");
   menu.dataset.id = id;
+  menu.dataset.role = roleKey || "";
 }
 
 function closeRowMenu() {
   document.getElementById("user-row-menu").classList.remove("open");
 }
 
-function mapAdminStatus(raw) {
-  const s = String(raw || "PENDING").toUpperCase();
-  if (s === "APPROVED" || s === "VERIFIED" || s === "ACTIVE") return "flagged";
-  if (s === "REJECTED" || s === "SUSPENDED" || s === "INACTIVE") return "flagged-red";
-  return "pending";
-}
-
 function formatJoinedDate(raw) {
   if (!raw) return "—";
   const dt = new Date(raw);
   if (Number.isNaN(dt.getTime())) return "—";
-  return dt.toISOString().slice(0, 10);
+  return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-function normalizeUserRecord(u, idx, fallbackPrefix) {
+function normalizeUserRecord(u, idx, roleKey) {
   const userObj = u.user || u;
+  const fallbackLabel = roleKey === "driver" ? "Driver" : "Passenger";
+  const rawVer = String(u.verificationStatus || (userObj.isVerified ? "APPROVED" : "PENDING")).toUpperCase();
+  const isVerified = rawVer === "APPROVED" || rawVer === "VERIFIED" || rawVer === "PASSED" || Boolean(userObj.isVerified);
+  const rawStatus = String(userObj.status || u.status || rawVer || "PENDING").toUpperCase();
+
+  let statusKey = "active";
+  let statusLabel = "Active";
+  if (rawStatus === "SUSPENDED" || rawStatus === "REJECTED" || rawStatus === "INACTIVE" || rawStatus === "DENIED") {
+    statusKey = "suspended";
+    statusLabel = "Suspended";
+  } else if (rawStatus === "UPCOMING") {
+    statusKey = "upcoming";
+    statusLabel = "Upcoming";
+  } else if (rawStatus === "PENDING") {
+    statusKey = "pending";
+    statusLabel = "Pending";
+  }
+
+  const createdRaw = u.createdAt || userObj.createdAt;
+  const createdMs = createdRaw ? new Date(createdRaw).getTime() : 0;
+
   return {
-    id: u.id || userObj.id || `${fallbackPrefix}-${idx + 1}`,
-    name: userObj.fullName || userObj.name || userObj.email || `${fallbackPrefix} ${idx + 1}`,
+    id: u.id || userObj.id || `${fallbackLabel}-${idx + 1}`,
+    name: userObj.fullName || userObj.name || userObj.email || `${fallbackLabel} ${idx + 1}`,
     phone: userObj.phoneNumber || userObj.phone || "—",
     email: userObj.email || "—",
-    joined: formatJoinedDate(u.createdAt || userObj.createdAt),
-    rides: Number(u.totalTrips ?? u.ridesCount ?? 0),
-    rating: u.rating !== undefined ? Number(u.rating).toFixed(1) : "0.0",
-    status: mapAdminStatus(u.verificationStatus || userObj.status),
+    roleKey,
+    roleLabel: fallbackLabel,
+    verificationKey: isVerified ? "verified" : "not_verified",
+    verificationLabel: isVerified ? "Verified" : "Not Verified",
+    joined: formatJoinedDate(createdRaw),
+    createdAtMs: Number.isNaN(createdMs) ? 0 : createdMs,
+    statusKey,
+    statusLabel,
+    reviewBucket: isVerified ? "confirmed" : (rawVer === "REJECTED" || rawVer === "FAILED" || rawVer === "DENIED" ? "denied" : "pending"),
   };
 }
 
 async function fetchAdminUsers() {
   try {
-    const [driversRes, passengersRes] = await Promise.allSettled([
-      fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: "include" }),
-      fetch(`${ADMIN_API_BASE}/admin/passengers`, { headers: getAdminHeaders(), credentials: "include" }),
+    const [driversRes, passengersRes, vehiclesRes, inspectionsRes, corpRes] = await Promise.allSettled([
+      fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/passengers`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/vehicles`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/inspections`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
     ]);
 
-    const unauthorized = [driversRes, passengersRes].some(
+    const unauthorized = [driversRes, passengersRes, vehiclesRes, inspectionsRes, corpRes].some(
       (r) => r.status === "fulfilled" && (r.value.status === 401 || r.value.status === 403)
     );
     if (unauthorized) {
@@ -293,17 +383,45 @@ async function fetchAdminUsers() {
       return;
     }
 
-    if (driversRes.status === "fulfilled" && driversRes.value.ok) {
-      const dj = await driversRes.value.json();
-      const dList = Array.isArray(dj.data) ? dj.data : Array.isArray(dj) ? dj : [];
-      state.drivers = dList.map((u, i) => normalizeUserRecord(u, i, "Driver"));
-    }
+    const extract = async (r) => {
+      if (r.status !== "fulfilled" || !r.value.ok) return [];
+      const j = await r.value.json();
+      return Array.isArray(j.data) ? j.data : Array.isArray(j) ? j : [];
+    };
 
-    if (passengersRes.status === "fulfilled" && passengersRes.value.ok) {
-      const pj = await passengersRes.value.json();
-      const pList = Array.isArray(pj.data) ? pj.data : Array.isArray(pj) ? pj : [];
-      state.passengers = pList.map((u, i) => normalizeUserRecord(u, i, "Passenger"));
-    }
+    const [dList, pList, vList, insList, cList] = await Promise.all([
+      extract(driversRes),
+      extract(passengersRes),
+      extract(vehiclesRes),
+      extract(inspectionsRes),
+      extract(corpRes),
+    ]);
+
+    state.drivers = dList.map((u, i) => normalizeUserRecord(u, i, "driver"));
+    state.passengers = pList.map((u, i) => normalizeUserRecord(u, i, "passenger"));
+    state.allUsers = [...state.drivers, ...state.passengers].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+    const classifyReview = (raw) => {
+      const s = String(raw || "PENDING").toUpperCase();
+      if (s === "APPROVED" || s === "PASSED" || s === "CONFIRMED" || s === "VERIFIED") return "confirmed";
+      if (s === "REJECTED" || s === "FAILED" || s === "DENIED") return "denied";
+      return "pending";
+    };
+
+    const allReviews = [
+      ...dList.map((d) => classifyReview(d.verificationStatus || d.status)),
+      ...pList.map((p) => classifyReview(p.verificationStatus || (p.user?.isVerified ? "APPROVED" : p.status))),
+      ...vList.map((v) => classifyReview(v.verificationStatus || v.status)),
+      ...insList.map((ins) => classifyReview(ins.status)),
+      ...cList.map((c) => classifyReview(c.verificationStatus || c.status)),
+    ];
+
+    state.verificationCounts = {
+      total: allReviews.length,
+      pending: allReviews.filter((x) => x === "pending").length,
+      confirmed: allReviews.filter((x) => x === "confirmed").length,
+      denied: allReviews.filter((x) => x === "denied").length,
+    };
 
     renderAll();
   } catch (err) {
@@ -331,7 +449,7 @@ function setupRowMenuActions() {
           const res = await fetch(`${ADMIN_API_BASE}/admin/${endpoint}/${encodeURIComponent(user.id)}`, {
             method: "PATCH",
             headers: getAdminHeaders({ "Content-Type": "application/json" }),
-            credentials: "include",
+            credentials: ADMIN_FETCH_CREDS,
             body: JSON.stringify({ status: "APPROVED" }),
           });
           const data = await res.json();
@@ -350,7 +468,7 @@ function setupRowMenuActions() {
           const res = await fetch(`${ADMIN_API_BASE}/admin/${endpoint}/${encodeURIComponent(user.id)}`, {
             method: "PATCH",
             headers: getAdminHeaders({ "Content-Type": "application/json" }),
-            credentials: "include",
+            credentials: ADMIN_FETCH_CREDS,
             body: JSON.stringify({ status: "REJECTED", reason: reason.trim() || undefined }),
           });
           const data = await res.json();
@@ -376,10 +494,7 @@ function setupRowMenuActions() {
 // ---------------------------------------------------------------
 // Notification bell + profile dropdown (same pattern as Overview)
 // ---------------------------------------------------------------
-const MOCK_NOTIFICATIONS = [
-  { icon: "ph-bell", title: "New driver verification submitted", time: "10 mins ago" },
-  { icon: "ph-warning", title: "Payment dispute flagged", time: "1 hour ago" },
-];
+const MOCK_NOTIFICATIONS = [];
 
 function setupNotifications() {
   const bell = document.getElementById("notif-bell");
@@ -387,15 +502,17 @@ function setupNotifications() {
   const dot = document.getElementById("notif-dot");
   const list = document.getElementById("notif-panel-list");
 
-  list.innerHTML = MOCK_NOTIFICATIONS.map((n) => `
-    <li class="notif-panel-item">
-      <i class="ph-fill ${n.icon}"></i>
-      <div>
-        <div class="notif-panel-item-title">${n.title}</div>
-        <div class="notif-panel-item-time">${n.time}</div>
-      </div>
-    </li>
-  `).join("");
+  list.innerHTML = MOCK_NOTIFICATIONS.length
+    ? MOCK_NOTIFICATIONS.map((n) => `
+      <li class="notif-panel-item">
+        <i class="ph-fill ${n.icon}"></i>
+        <div>
+          <div class="notif-panel-item-title">${n.title}</div>
+          <div class="notif-panel-item-time">${n.time}</div>
+        </div>
+      </li>
+    `).join("")
+    : `<li class="notif-panel-item"><div class="notif-panel-item-title" style="color:#6b7280;">No new notifications.</div></li>`;
 
   if (MOCK_NOTIFICATIONS.length > 0) dot.classList.add("visible");
 
@@ -430,16 +547,18 @@ function setupProfileDropdown() {
 // Misc
 // ---------------------------------------------------------------
 function setupMiscControls() {
-  document.getElementById("contact-support-btn").addEventListener("click", () => {
-    alert("Contact Support is coming soon.");
-  });
+  const btn = document.getElementById("contact-support-btn");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      alert("Contact Support is coming soon.");
+    });
+  }
 }
 
 // ---------------------------------------------------------------
 // Init
 // ---------------------------------------------------------------
-setupTabs();
-setupSearch();
+setupFiltersAndTabs();
 setupRowMenuActions();
 setupNotifications();
 setupProfileDropdown();

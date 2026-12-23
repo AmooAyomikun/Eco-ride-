@@ -89,6 +89,14 @@
       });
     });
 
+    document.querySelectorAll(".nav-menu a.nav-coming-soon").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const label = link.dataset.comingSoon || link.textContent.trim();
+        alert(`${label} page is coming soon.`);
+      });
+    });
+
     setupResponsiveShell();
   }
 

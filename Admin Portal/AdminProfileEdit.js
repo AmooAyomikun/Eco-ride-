@@ -205,9 +205,12 @@ const DEFAULT_PROFILE = {
   }
   
   function setupMiscControls() {
-    document.getElementById("contact-support-btn").addEventListener("click", () => {
-      alert("Contact Support is coming soon.");
-    });
+    const btn = document.getElementById("contact-support-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        alert("Contact Support is coming soon.");
+      });
+    }
   }
   
   // ---------------------------------------------------------------

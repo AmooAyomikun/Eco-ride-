@@ -10,6 +10,7 @@
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders(extra = {}) {
   const token = localStorage.getItem("ecoride_admin_token");
@@ -120,7 +121,7 @@ function getEmptyPassenger(id, name) {
       const res = await fetch(`${ADMIN_API_BASE}/admin/passengers/${encodeURIComponent(passengerId)}`, {
         method: "PATCH",
         headers: getAdminHeaders({ "Content-Type": "application/json" }),
-        credentials: "include",
+        credentials: ADMIN_FETCH_CREDS,
         body: JSON.stringify({ status: approve ? "APPROVED" : "REJECTED", ...(reason ? { reason } : {}) }),
       });
       const data = await res.json();
@@ -157,7 +158,7 @@ function getEmptyPassenger(id, name) {
     try {
       const res = await fetch(`${ADMIN_API_BASE}/admin/passengers/${encodeURIComponent(passengerId)}`, {
         headers: getAdminHeaders(),
-        credentials: "include",
+        credentials: ADMIN_FETCH_CREDS,
       });
       if (!res.ok) return;
       const json = await res.json();
@@ -234,9 +235,12 @@ function getEmptyPassenger(id, name) {
   }
   
   function setupMiscControls() {
-    document.getElementById("contact-support-btn").addEventListener("click", () => {
-      alert("Contact Support is coming soon.");
-    });
+    const btn = document.getElementById("contact-support-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        alert("Contact Support is coming soon.");
+      });
+    }
   }
   
   // ---------------------------------------------------------------

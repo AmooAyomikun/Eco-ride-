@@ -1,6 +1,7 @@
 const API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+const FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 const form = document.querySelector(".login-container form");
 const emailInput = document.getElementById("email");
@@ -54,7 +55,7 @@ form.addEventListener("submit", async (e) => {
     const res = await fetch(`${API_BASE}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "include",
+      credentials: FETCH_CREDS,
       body: JSON.stringify({ identifier: email, email, password }),
     });
 

@@ -9,6 +9,7 @@
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders() {
   const token = localStorage.getItem("ecoride_admin_token");
@@ -263,9 +264,12 @@ const MOCK_USER_BREAKDOWN = [
   // Misc controls
   // ---------------------------------------------------------------
   function setupMiscControls() {
-    document.getElementById("contact-support-btn").addEventListener("click", () => {
-      alert("Contact Support is coming soon.");
-    });
+    const btn = document.getElementById("contact-support-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        alert("Contact Support is coming soon.");
+      });
+    }
   }
   
   // ---------------------------------------------------------------
@@ -274,11 +278,11 @@ const MOCK_USER_BREAKDOWN = [
   async function fetchAdminOverview() {
     try {
       const [dashRes, usersRes, driversRes, passengersRes, corpRes] = await Promise.allSettled([
-        fetch(`${ADMIN_API_BASE}/admin/dashboard`, { headers: getAdminHeaders(), credentials: "include" }),
-        fetch(`${ADMIN_API_BASE}/admin/users`, { headers: getAdminHeaders(), credentials: "include" }),
-        fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: "include" }),
-        fetch(`${ADMIN_API_BASE}/admin/passengers`, { headers: getAdminHeaders(), credentials: "include" }),
-        fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: "include" }),
+        fetch(`${ADMIN_API_BASE}/admin/dashboard`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+        fetch(`${ADMIN_API_BASE}/admin/users`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+        fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+        fetch(`${ADMIN_API_BASE}/admin/passengers`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+        fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
       ]);
 
       const unauthorized = [dashRes, usersRes, driversRes, passengersRes, corpRes].some(

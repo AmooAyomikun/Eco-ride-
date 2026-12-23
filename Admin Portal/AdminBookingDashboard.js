@@ -7,6 +7,7 @@
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders(extra = {}) {
   const token = localStorage.getItem("ecoride_admin_token");
@@ -185,12 +186,12 @@ async function fetchAdminBookings() {
   try {
     let res = await fetch(`${ADMIN_API_BASE}/admin/bookings`, {
       headers: getAdminHeaders(),
-      credentials: "include",
+      credentials: ADMIN_FETCH_CREDS,
     });
     if (res.status === 404) {
       res = await fetch(`${ADMIN_API_BASE}/bookings`, {
         headers: getAdminHeaders(),
-        credentials: "include",
+        credentials: ADMIN_FETCH_CREDS,
       });
     }
     if (!res.ok) return;
@@ -223,9 +224,12 @@ async function fetchAdminBookings() {
 }
 
 function setupMiscControls() {
-  document.getElementById("contact-support-btn").addEventListener("click", () => {
-    window.location.href = "mailto:support@ecoride.com?subject=EcoRide%20Admin%20Support";
-  });
+  const btn = document.getElementById("contact-support-btn");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      window.location.href = "mailto:support@ecoride.com?subject=EcoRide%20Admin%20Support";
+    });
+  }
 }
 
 // ---------------------------------------------------------------

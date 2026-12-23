@@ -7,6 +7,7 @@
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders(extra = {}) {
   const token = localStorage.getItem("ecoride_admin_token");
@@ -61,10 +62,10 @@ function formatVerificationDate(raw) {
 async function fetchVerificationQueues() {
   try {
     const [driversRes, vehiclesRes, inspectionsRes, corpRes] = await Promise.allSettled([
-      fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: "include" }),
-      fetch(`${ADMIN_API_BASE}/admin/vehicles`, { headers: getAdminHeaders(), credentials: "include" }),
-      fetch(`${ADMIN_API_BASE}/admin/inspections`, { headers: getAdminHeaders(), credentials: "include" }),
-      fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: "include" }),
+      fetch(`${ADMIN_API_BASE}/admin/drivers`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/vehicles`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/inspections`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
+      fetch(`${ADMIN_API_BASE}/admin/corporates`, { headers: getAdminHeaders(), credentials: ADMIN_FETCH_CREDS }),
     ]);
 
     const unauthorized = [driversRes, vehiclesRes, inspectionsRes, corpRes].some(
@@ -168,7 +169,7 @@ async function submitReviewDecision(kind, id, approve) {
     const res = await fetch(`${ADMIN_API_BASE}/admin/${kind}/${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: getAdminHeaders({ "Content-Type": "application/json" }),
-      credentials: "include",
+      credentials: ADMIN_FETCH_CREDS,
       body: JSON.stringify(body),
     });
     const data = await res.json();
@@ -367,9 +368,12 @@ function setupProfileDropdown() {
 }
 
 function setupMiscControls() {
-  document.getElementById("contact-support-btn").addEventListener("click", () => {
-    alert("Contact Support is coming soon.");
-  });
+  const btn = document.getElementById("contact-support-btn");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      alert("Contact Support is coming soon.");
+    });
+  }
 }
 
 // ---------------------------------------------------------------

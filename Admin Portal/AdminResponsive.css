@@ -52,10 +52,11 @@ body {
 
 .nav-menu a {
   width: 100% !important;
-  height: 38px !important;
-  padding: 8px 14px !important;
+  height: 36px !important;
+  padding: 7px 14px !important;
   gap: 10px !important;
-  font-size: 14.5px !important;
+  font-size: 13.5px !important;
+  white-space: nowrap !important;
   border-radius: 50px !important;
 }
 
@@ -67,7 +68,7 @@ body {
   position: static !important;
   top: auto !important;
   left: auto !important;
-  padding: 12px !important;
+  padding: 10px !important;
   border: 1px solid #e7ece9 !important;
   border-radius: 12px !important;
   background-color: #fafafa !important;
@@ -112,7 +113,7 @@ body {
   left: auto !important;
   width: 100% !important;
   height: auto !important;
-  margin-top: 8px !important;
+  margin-top: auto !important;
   margin-bottom: 0 !important;
   padding: 0 !important;
   border: none !important;
@@ -952,7 +953,7 @@ main > header {
   }
 
   .sidebar .logout-btn {
-    margin-top: 10px !important;
+    margin-top: auto !important;
     margin-bottom: 0 !important;
     height: auto !important;
     padding: 0 !important;
