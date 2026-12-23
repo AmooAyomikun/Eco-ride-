@@ -1,9 +1,3 @@
-// AdminBookingDashboard.js
-//
-// ⚠️ MOCK DATA — no confirmed admin API endpoints. Swap
-// generateMockBookings() for a real fetch() once
-// GET /api/v1/admin/bookings (or similar) exists.
-
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
   : "https://ecoride-backend-0ll4.onrender.com/api/v1";
@@ -17,72 +11,120 @@ function getAdminHeaders(extra = {}) {
   };
 }
 
-const DRIVERS = ["Kelechi Obi", "Yemi Soyinka", "Tunde Fashola", "Ngozi Adeyemi"];
-const PASSENGERS = ["Chioma Dike", "Adaeze Okonkwo", "Seun Adeyemi", "Emeka Nwosu", "Halima Sani"];
-const ROUTES = [
-  { from: "Lekki Phase 1", to: "V.I. (Eko Hotel)", distance: "12.4 km", duration: "34 min" },
-  { from: "Ajah", to: "Marina", distance: "22.1 km", duration: "62 min" },
-  { from: "Surulere", to: "Ikeja GRA", distance: "8.7 km", duration: "25 min" },
-  { from: "Ikoyi", to: "Oniru", distance: "5.2 km", duration: "18 min" },
-  { from: "Oshodi", to: "Apapa", distance: "9.8 km", duration: "41 min" },
-];
-const STATUSES = ["completed", "completed", "completed", "active", "cancelled"];
-const FARES = [2800, 4200, 1900, 1400, 2110];
-
-function generateMockBookings(count) {
-  const rows = [];
-  for (let i = 0; i < count; i++) {
-    const route = ROUTES[i % ROUTES.length];
-    rows.push({
-      rideId: `R${10091 + i}`,
-      driver: DRIVERS[i % DRIVERS.length],
-      passenger: PASSENGERS[i % PASSENGERS.length],
-      route,
-      fare: FARES[i % FARES.length],
-      status: STATUSES[i % STATUSES.length],
-    });
-  }
-  return rows;
-}
+const PAGE_SIZE = 10;
 
 const state = {
   bookings: [],
-  activeFilter: "all",
+  dateDays: "all",
   searchTerm: "",
+  currentPage: 1,
 };
 
-// ---------------------------------------------------------------
-// Render table
-// ---------------------------------------------------------------
-function renderTable() {
-  const tbody = document.getElementById("bookings-table-body");
+function formatDateTime(raw) {
+  if (!raw) return "—";
+  const dt = new Date(raw);
+  if (Number.isNaN(dt.getTime())) return "—";
+  const datePart = dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const timePart = dt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return `${datePart}. ${timePart}`;
+}
 
-  const filtered = state.bookings.filter((b) => {
-    const matchesFilter = state.activeFilter === "all" || b.status === state.activeFilter;
-    const matchesSearch = state.searchTerm === "" ||
-      b.driver.toLowerCase().includes(state.searchTerm) ||
-      b.passenger.toLowerCase().includes(state.searchTerm) ||
-      b.rideId.toLowerCase().includes(state.searchTerm);
-    return matchesFilter && matchesSearch;
-  });
+function getPageNumbers(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (current > 3) pages.push("...");
+  for (let p = Math.max(2, current - 1); p <= Math.min(total - 1, current + 1); p++) {
+    pages.push(p);
+  }
+  if (current < total - 2) pages.push("...");
+  pages.push(total);
+  return pages;
+}
 
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No bookings match this view.</td></tr>`;
+function renderPagination(totalItems, currentPage) {
+  const container = document.getElementById("bookings-pagination");
+  if (!container) return;
+
+  if (totalItems === 0) {
+    container.innerHTML = "";
+    container.style.display = "none";
     return;
   }
 
-  const statusClass = { completed: "status-badge-completed", active: "status-badge-active", cancelled: "status-badge-cancelled" };
+  container.style.display = "flex";
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const start = (safePage - 1) * PAGE_SIZE + 1;
+  const end = Math.min(safePage * PAGE_SIZE, totalItems);
+  const pages = getPageNumbers(safePage, totalPages);
+
+  container.innerHTML = `
+    <span class="pagination-info">Showing ${start}–${end} of ${totalItems.toLocaleString()} Bookings</span>
+    <div class="pagination-controls">
+      <button type="button" class="page-btn" data-page="${safePage - 1}" ${safePage <= 1 ? "disabled" : ""}>Previous</button>
+      ${pages.map((p) =>
+        p === "..."
+          ? `<span class="page-ellipsis" style="padding:0 6px;color:#9ca3af;">...</span>`
+          : `<button type="button" class="page-btn ${p === safePage ? "active" : ""}" data-page="${p}">${p}</button>`
+      ).join("")}
+      <button type="button" class="page-btn" data-page="${safePage + 1}" ${safePage >= totalPages ? "disabled" : ""}>Next</button>
+    </div>
+  `;
+
+  container.querySelectorAll("button.page-btn[data-page]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      const targetPage = Number(btn.dataset.page);
+      if (targetPage >= 1 && targetPage <= totalPages && targetPage !== safePage) {
+        state.currentPage = targetPage;
+        renderTable();
+      }
+    });
+  });
+}
+
+function getFilteredBookings() {
+  const q = state.searchTerm.trim().toLowerCase();
+  const now = Date.now();
+  const maxAgeMs = state.dateDays !== "all" ? Number(state.dateDays) * 86400000 : null;
+
+  return state.bookings.filter((b) => {
+    if (maxAgeMs && b.createdAtMs && now - b.createdAtMs > maxAgeMs) return false;
+    if (!q) return true;
+    const hay = `${b.rideId} ${b.driver} ${b.passenger} ${b.phone} ${b.pickup} ${b.dropoff} ${b.rideType} ${b.status}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderTable() {
+  const tbody = document.getElementById("bookings-table-body");
+  if (!tbody) return;
+
+  const filtered = getFilteredBookings();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+  const startIdx = (state.currentPage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+  if (visible.length === 0) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No bookings recorded yet.</td></tr>`;
+    renderPagination(0, 1);
+    return;
+  }
+
   const statusLabel = { completed: "Completed", active: "Active", cancelled: "Cancelled" };
 
-  tbody.innerHTML = filtered.map((b) => `
+  tbody.innerHTML = visible.map((b) => `
     <tr data-ride-id="${b.rideId}">
-      <td>${b.rideId}</td>
-      <td><strong>${b.driver}</strong></td>
-      <td>${b.passenger}</td>
-      <td><p class="route">${b.route.from}</p><span class="text-muted">- ${b.route.to}</span></td>
-      <td><strong>₦${b.fare.toLocaleString()}</strong></td>
-      <td><p class="route">${b.route.distance}</p><span class="text-muted">${b.route.duration}</span></td>
-      <td><span class="${statusClass[b.status]}">${statusLabel[b.status]}</span></td>
+      <td>${b.dateTime}</td>
+      <td>${b.pickup}</td>
+      <td>${b.dropoff}</td>
+      <td>${b.rideType}</td>
+      <td><span class="bk-status-pill ${b.status}">${statusLabel[b.status] || "Active"}</span></td>
+      <td><button type="button" class="bk-view-btn" data-ride-id="${b.rideId}">View</button></td>
     </tr>
   `).join("");
 
@@ -91,56 +133,54 @@ function renderTable() {
       window.location.href = `BookingDetail.html?id=${encodeURIComponent(row.dataset.rideId)}`;
     });
   });
-}
 
-// ---------------------------------------------------------------
-// Filters + search
-// ---------------------------------------------------------------
-function setupFilters() {
-  const buttons = document.querySelectorAll("#booking-filters .filter-btn");
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      buttons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.activeFilter = btn.dataset.filter;
-      renderTable();
+  tbody.querySelectorAll(".bk-view-btn[data-ride-id]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      window.location.href = `BookingDetail.html?id=${encodeURIComponent(btn.dataset.rideId)}`;
     });
   });
+
+  renderPagination(filtered.length, state.currentPage);
 }
 
-function setupSearch() {
-  document.getElementById("booking-search").addEventListener("input", (e) => {
-    state.searchTerm = e.target.value.trim().toLowerCase();
-    renderTable();
-  });
-}
+function setupControls() {
+  const searchInput = document.getElementById("booking-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      state.searchTerm = e.target.value || "";
+      state.currentPage = 1;
+      renderTable();
+    });
+  }
 
-// ---------------------------------------------------------------
-// Notification bell + profile dropdown (same shared pattern)
-// ---------------------------------------------------------------
-const MOCK_NOTIFICATIONS = [];
+  const dateSelect = document.getElementById("booking-date-filter");
+  if (dateSelect) {
+    dateSelect.addEventListener("change", (e) => {
+      state.dateDays = e.target.value || "all";
+      state.currentPage = 1;
+      renderTable();
+    });
+  }
+}
 
 function setupNotifications() {
   const bell = document.getElementById("notif-bell");
   const panel = document.getElementById("notif-panel");
   const dot = document.getElementById("notif-dot");
   const list = document.getElementById("notif-panel-list");
+  if (!bell || !panel || !list) return;
 
-  list.innerHTML = MOCK_NOTIFICATIONS.map((n) => `
-    <li class="notif-panel-item">
-      <i class="ph-fill ${n.icon}"></i>
-      <div><div class="notif-panel-item-title">${n.title}</div><div class="notif-panel-item-time">${n.time}</div></div>
-    </li>
-  `).join("");
-  if (MOCK_NOTIFICATIONS.length > 0) dot.classList.add("visible");
+  list.innerHTML = `<li class="notif-panel-item"><div class="notif-panel-item-title" style="color:#6b7280;">No new notifications.</div></li>`;
+  if (dot) dot.classList.remove("visible");
 
   bell.addEventListener("click", (e) => {
     e.stopPropagation();
-    document.getElementById("admin-dropdown").classList.remove("open");
+    document.getElementById("admin-dropdown")?.classList.remove("open");
     panel.classList.toggle("open");
   });
-  document.getElementById("mark-all-read-btn").addEventListener("click", () => {
-    dot.classList.remove("visible");
+  document.getElementById("mark-all-read-btn")?.addEventListener("click", () => {
+    dot?.classList.remove("visible");
     panel.classList.remove("open");
   });
   document.addEventListener("click", (e) => {
@@ -151,9 +191,11 @@ function setupNotifications() {
 function setupProfileDropdown() {
   const toggle = document.getElementById("admin-profile-toggle");
   const dropdown = document.getElementById("admin-dropdown");
+  if (!toggle || !dropdown) return;
+
   toggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    document.getElementById("notif-panel").classList.remove("open");
+    document.getElementById("notif-panel")?.classList.remove("open");
     dropdown.classList.toggle("open");
   });
   document.addEventListener("click", (e) => {
@@ -167,17 +209,20 @@ function normalizeAdminBooking(b, idx) {
   if (rawStatus.includes("complete")) status = "completed";
   else if (rawStatus.includes("cancel") || rawStatus.includes("reject") || rawStatus.includes("fail")) status = "cancelled";
 
+  const createdRaw = b.createdAt || b.scheduledAt || b.date;
+  const createdMs = createdRaw ? new Date(createdRaw).getTime() : 0;
+
   return {
     rideId: b.bookingReference || b.rideId || b.id || `R${10091 + idx}`,
-    driver: b.driver?.fullName || b.driverName || "Unassigned",
-    passenger: b.passenger?.fullName || b.passengerName || b.employeeName || "Passenger",
-    route: {
-      from: b.pickupLocation || b.pickupAddress || b.origin || "—",
-      to: b.dropoffLocation || b.dropoffAddress || b.destination || "—",
-      distance: b.distance ? String(b.distance) : "—",
-      duration: b.duration ? String(b.duration) : "—",
-    },
-    fare: Number(b.fare || b.amount || b.totalAmount || 0),
+    dateTime: formatDateTime(createdRaw),
+    createdAtMs: Number.isNaN(createdMs) ? 0 : createdMs,
+    pickup: b.pickupLocation || b.pickupAddress || b.origin || "—",
+    dropoff: b.dropoffLocation || b.dropoffAddress || b.destination || "—",
+    rideType: b.vehicle?.model || b.vehicle?.make || b.rideType || b.vehicleType || "Standard",
+    driver: b.driver?.user?.fullName || b.driver?.fullName || b.driverName || "",
+    passenger: b.passenger?.user?.fullName || b.passenger?.fullName || b.passengerName || b.employeeName || "",
+    phone: b.passenger?.phoneNumber || b.driver?.phoneNumber || b.phoneNumber || "",
+    rating: Number(b.rating ?? b.driver?.rating ?? 0) || 0,
     status,
   };
 }
@@ -194,7 +239,14 @@ async function fetchAdminBookings() {
         credentials: ADMIN_FETCH_CREDS,
       });
     }
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem("ecoride_admin_token");
+      localStorage.removeItem("ecoride_admin_user");
+      window.location.replace("AdminLogin.html?reason=unauthorized");
+      return;
+    }
     if (!res.ok) return;
+
     const json = await res.json();
     const list = Array.isArray(json.data)
       ? json.data
@@ -207,15 +259,21 @@ async function fetchAdminBookings() {
     state.bookings = list.map(normalizeAdminBooking);
 
     const total = state.bookings.length;
-    const active = state.bookings.filter((b) => b.status === "active").length;
-    const cancelled = state.bookings.filter((b) => b.status === "cancelled").length;
     const completed = state.bookings.filter((b) => b.status === "completed").length;
+    const cancelled = state.bookings.filter((b) => b.status === "cancelled").length;
+    const rated = state.bookings.filter((b) => b.rating > 0);
+    const avgRate = rated.length
+      ? (rated.reduce((sum, b) => sum + b.rating, 0) / rated.length).toFixed(1)
+      : "0";
 
-    const statValues = document.querySelectorAll(".stats-grid .stat-card h3");
-    if (statValues[0]) statValues[0].textContent = total.toLocaleString();
-    if (statValues[1]) statValues[1].textContent = active.toLocaleString();
-    if (statValues[2]) statValues[2].textContent = cancelled.toLocaleString();
-    if (statValues[3]) statValues[3].textContent = completed.toLocaleString();
+    const setVal = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = v;
+    };
+    setVal("stat-total-booking", total.toLocaleString());
+    setVal("stat-complete-rides", completed.toLocaleString());
+    setVal("stat-cancelled-rides", cancelled.toLocaleString());
+    setVal("stat-avg-rates", String(avgRate));
 
     renderTable();
   } catch (err) {
@@ -223,22 +281,8 @@ async function fetchAdminBookings() {
   }
 }
 
-function setupMiscControls() {
-  const btn = document.getElementById("contact-support-btn");
-  if (btn) {
-    btn.addEventListener("click", () => {
-      window.location.href = "mailto:support@ecoride.com?subject=EcoRide%20Admin%20Support";
-    });
-  }
-}
-
-// ---------------------------------------------------------------
-// Init
-// ---------------------------------------------------------------
-setupFilters();
-setupSearch();
+setupControls();
 setupNotifications();
 setupProfileDropdown();
-setupMiscControls();
 renderTable();
 fetchAdminBookings();

@@ -55,10 +55,6 @@
         <header class="top-header">
             <div class="top-tab">
                 <h2>Bookings</h2>
-                <div class="search-box">
-                    <input type="text" id="booking-search" placeholder="Search">
-                    <i class="ph ph-magnifying-glass"></i>
-                </div>
 
                 <div class="header-right">
                     <div class="notification-bell" id="notif-bell">
@@ -88,87 +84,104 @@
             <a href="AdminLogin.html"><i class="ph ph-sign-out"></i> Logout</a>
         </div>
 
-      <p class="current-date">Thursday, July 30 2026</p>
-    <section class="body-all">
+    <section class="body-all bk-body">
+      <div class="bk-breadcrumb">
+        <span>Admin</span>
+        <span class="bk-sep">/</span>
+        <span class="bk-current">Bookings</span>
+      </div>
+
+      <div class="bk-page-header">
+        <div>
+          <h3>Bookings</h3>
+          <p>Manage ride bookings, track activities and monitor performance</p>
+        </div>
+        <div class="bk-date-select-wrap">
+          <i class="ph ph-calendar-blank"></i>
+          <select id="booking-date-filter" aria-label="Date range">
+            <option value="all" selected>All dates</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </div>
+      </div>
+
       <!-- Stats Cards Grid -->
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-header">
+      <section class="bk-stats-grid">
+        <div class="bk-stat-card">
+          <div class="bk-stat-header">
             <div>
-              <p class="stat-title">Total Bookings</p>
-              <h3>0</h3>
+              <p class="bk-stat-title">Total Booking</p>
+              <h3 id="stat-total-booking">0</h3>
             </div>
-            <div class="icon-wrapper-1"><i class="ph-fill ph-users"></i></div>
+            <div class="bk-icon-circle"><i class="ph ph-car"></i></div>
           </div>
-          <p class="stat-trend-1">0% <span class="text-muted">vs last 7 days</span></p>
+          <p class="bk-stat-trend bk-trend-amber">0% <span class="bk-muted">vs last 7 days</span></p>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-header">
+        <div class="bk-stat-card">
+          <div class="bk-stat-header">
             <div>
-              <p class="stat-title">Active Bookings</p>
-              <h3>0</h3>
+              <p class="bk-stat-title">Complete Rides</p>
+              <h3 id="stat-complete-rides">0</h3>
             </div>
-            <div class="icon-wrapper-2"><i class="ph-fill ph-car"></i></div>
+            <div class="bk-icon-circle"><i class="ph ph-check"></i></div>
           </div>
-          <p class="stat-trend-2">0% <span class="text-muted">vs last 7 days</span></p>
+          <p class="bk-stat-trend bk-trend-blue">0% <span class="bk-muted">vs last 7 days</span></p>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-header">
+        <div class="bk-stat-card">
+          <div class="bk-stat-header">
             <div>
-              <p class="stat-title">Cancelled Bookings</p>
-              <h3>0</h3>
+              <p class="bk-stat-title">Cancelled Rides</p>
+              <h3 id="stat-cancelled-rides">0</h3>
             </div>
-            <div class="icon-wrapper-3"><i class="ph-fill ph-warning"></i></div>
+            <div class="bk-icon-circle"><i class="ph ph-clock-counter-clockwise"></i></div>
           </div>
-          <p class="stat-trend-3">0% <span class="text-muted">vs last 7 days</span></p>
+          <p class="bk-stat-trend bk-trend-green">0% <span class="bk-muted">vs last 7 days</span></p>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-header">
+        <div class="bk-stat-card">
+          <div class="bk-stat-header">
             <div>
-              <p class="stat-title">Completed Bookings</p>
-              <h3>0</h3>
+              <p class="bk-stat-title">Avg Rates</p>
+              <h3 id="stat-avg-rates">0</h3>
             </div>
-            <div class="icon-wrapper-4"><i class="ph-fill ph-notepad"></i></div>
+            <div class="bk-icon-circle"><i class="ph-fill ph-star"></i></div>
           </div>
-          <p class="stat-trend-4">0% <span class="text-muted">vs last 7 days</span></p>
+          <p class="bk-stat-trend bk-trend-red">0% <span class="bk-muted">vs last 7 days</span></p>
         </div>
       </section>
 
-      <!-- Bookings Table Section -->
-      <section class="table-container">
-        <div class="table-header">
-          <div>
-            <h3>Bookings</h3>
-            <p class="text-muted">Live and historical ride activity.</p>
-          </div>
-          <div class="table-filters" id="booking-filters">
-            <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="active">Active</button>
-            <button class="filter-btn" data-filter="completed">Completed</button>
-            <button class="filter-btn" data-filter="cancelled">Cancelled</button>
-          </div>
+      <!-- Recent Booking Section -->
+      <div class="bk-table-toolbar">
+        <h3>Recent Booking</h3>
+        <div class="bk-search-box">
+          <input type="text" id="booking-search" placeholder="Search by name or phone...">
+          <i class="ph ph-magnifying-glass"></i>
         </div>
+      </div>
 
+      <section class="bk-table-card">
         <div class="responsive-table">
           <table>
             <thead>
               <tr>
-                <th>RIDE ID</th>
-                <th>DRIVER</th>
-                <th>PASSENGER</th>
-                <th>ROUTE</th>
-                <th>FARE</th>
-                <th>DISTANCE</th>
-                <th>STATUS</th>
+                <th>Date &amp; Time</th>
+                <th>Pick Up location</th>
+                <th>Drop Off Location</th>
+                <th>Ride Type</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="bookings-table-body"></tbody>
           </table>
         </div>
       </section>
+
+      <div class="bk-pagination" id="bookings-pagination"></div>
     </section>
     </main>
   </div>
