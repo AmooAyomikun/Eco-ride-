@@ -1,6 +1,6 @@
-const API_BASE = window.location.hostname.endsWith("vercel.app")
+﻿const API_BASE = window.location.hostname.endsWith("vercel.app")
   ? ""
-  : "https://ecoride-backend-0ll4.onrender.com";
+  : "https://theride-api.up.railway.app";
 const FORGOT_PASSWORD_PATH = "/api/v1/auth/forgot-password";
 
 const form = document.getElementById("forgot-password-form");

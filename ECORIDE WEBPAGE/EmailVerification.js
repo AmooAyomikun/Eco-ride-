@@ -1,11 +1,11 @@
-if (window.__otpScriptLoaded) {
+﻿if (window.__otpScriptLoaded) {
   console.warn("EmailVerification.js already initialized on this page — skipping duplicate load.");
 } else {
   window.__otpScriptLoaded = true;
 
   const API_BASE = window.location.hostname.endsWith("vercel.app")
     ? ""
-    : "https://ecoride-backend-0ll4.onrender.com";
+    : "https://theride-api.up.railway.app";
 
   const form = document.getElementById("otp-form");
   const tokenInputs = document.querySelectorAll(".token");

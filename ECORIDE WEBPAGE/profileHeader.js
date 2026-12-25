@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   const DEFAULT_AVATAR = "Assets/Admin.jpg";
 
   function getAvatarStorageKey() {
@@ -194,7 +194,7 @@
 
     const API_BASE = window.location.hostname.endsWith("vercel.app")
       ? "/api/v1"
-      : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+      : "https://theride-api.up.railway.app/api/v1";
 
     bellBtn.style.position = "relative";
     const dot = document.createElement("span");

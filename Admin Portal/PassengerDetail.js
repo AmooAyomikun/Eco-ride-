@@ -1,4 +1,4 @@
-// PassengerDetail.js
+﻿// PassengerDetail.js
 //
 // ⚠️ No design reference for this page — built to mirror DriverDetail.js's
 // structure but swaps documents/vehicle for ride history and payment
@@ -9,7 +9,7 @@
 
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
-  : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+  : "https://theride-api.up.railway.app/api/v1";
 const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders(extra = {}) {

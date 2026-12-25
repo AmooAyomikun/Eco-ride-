@@ -1,6 +1,6 @@
-const API_BASE = window.location.hostname.endsWith("vercel.app")
+﻿const API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
-  : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+  : "https://theride-api.up.railway.app/api/v1";
 
 const form = document.querySelector(".reg-con");
 const errorBox = document.getElementById("error-message");

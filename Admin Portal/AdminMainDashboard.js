@@ -1,4 +1,4 @@
-// AdminMainDashboard.js
+﻿// AdminMainDashboard.js
 //
 // ⚠️ MOCK DATA — no confirmed admin API endpoints yet (this is the
 // separate standalone admin portal, not the corporate one — same
@@ -8,7 +8,7 @@
 
 const ADMIN_API_BASE = window.location.hostname.endsWith("vercel.app")
   ? "/api/v1"
-  : "https://ecoride-backend-0ll4.onrender.com/api/v1";
+  : "https://theride-api.up.railway.app/api/v1";
 const ADMIN_FETCH_CREDS = window.location.hostname.endsWith("vercel.app") ? "include" : "same-origin";
 
 function getAdminHeaders() {

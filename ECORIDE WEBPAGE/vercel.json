@@ -1,8 +1,8 @@
-{
+﻿{
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ecoride-backend-0ll4.onrender.com/api/:path*"
+      "destination": "https://theride-api.up.railway.app/api/:path*"
     }
   ]
 }
