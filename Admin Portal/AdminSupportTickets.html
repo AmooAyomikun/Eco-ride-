@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard: Support &amp; tickets</title>
+    <link rel="icon" type="image/png" href="Assets/Ecologo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+    <link rel="stylesheet" href="AdminMainDashboard.css">
+    <link rel="stylesheet" href="AdminMainDashboardint.css">
+    <link rel="stylesheet" href="AdminResponsive.css">
+    <link rel="stylesheet" href="AdminSupportTickets.css">
+</head>
+<body>
+
+  <div class="dashboard-container">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="Assets/Ecologo.png" alt="EcoRide logo">
+                <h4>Eco<span>Ride</span></h4>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html"><i class="ph ph-squares-four"></i> Overview</a>
+                <a href="AdminUserDashboard.html"><i class="ph ph-user"></i> Users &amp; verification</a>
+                <a href="AdminBookingDashboard.html"><i class="ph ph-identification-card"></i> Bookings</a>
+                <a href="AdminRideManagement.html"><i class="ph ph-car"></i> Ride management</a>
+                <a href="AdminPaymentPage.html"><i class="ph ph-wallet"></i> Payments</a>
+                <a href="AdminSupportTickets.html" class="active"><i class="ph ph-ticket"></i> Support &amp; tickets</a>
+                <a href="#report-analytics" class="nav-coming-soon" data-coming-soon="Report &amp; analytics"><i class="ph ph-chart-bar"></i> Report &amp; analytics</a>
+                <a href="AdminProfilePage.html"><i class="ph ph-gear-six"></i> Settings</a>
+            </nav>
+            <div class="logout-btn">
+                <a href="AdminLogin.html"><i class="ph ph-sign-out"></i>Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="top-tab">
+                    <h2>Support &amp; tickets</h2>
+
+                    <div class="header-right">
+                        <div class="notification-bell" id="notif-bell">
+                            <i class="ph ph-bell"></i>
+                            <span class="notif-dot" id="notif-dot"></span>
+                        </div>
+
+                        <div class="user-profile" id="admin-profile-toggle">
+                            <img src="Assets/Admin.jpg" alt="Admin Avatar">
+                            <div class="user-info">
+                                <span class="user-name">Admin User</span>
+                                <span class="user-role">Super Admin</span>
+                            </div>
+                            <i class="ph ph-caret-down"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="notif-panel" id="notif-panel">
+                <div class="notif-panel-header"><strong>Notifications</strong><button id="mark-all-read-btn">Mark all as read</button></div>
+                <ul id="notif-panel-list"></ul>
+            </div>
+            <div class="admin-dropdown" id="admin-dropdown">
+                <a href="AdminProfileView.html"><i class="ph ph-user-circle"></i> View Profile</a>
+                <a href="AdminProfilePage.html"><i class="ph ph-gear-six"></i> Settings</a>
+                <a href="AdminLogin.html"><i class="ph ph-sign-out"></i> Logout</a>
+            </div>
+
+            <section class="body-all st-body">
+                <div class="st-breadcrumb">
+                    <span>Admin</span>
+                    <span class="st-sep">/</span>
+                    <span class="st-current">Support tickets</span>
+                </div>
+
+                <div class="st-page-header">
+                    <h3>Support tickets</h3>
+                    <p>Respond to booking issues, payment questions, cancellations inquiries.</p>
+                </div>
+
+                <!-- 4 KPI Cards -->
+                <section class="st-stats-grid">
+                    <div class="st-stat-card">
+                        <p class="st-stat-title">Open ticket</p>
+                        <h3 id="st-stat-open">0</h3>
+                        <p class="st-stat-sub"><span class="st-green">Queue</span> Across all categories</p>
+                    </div>
+
+                    <div class="st-stat-card">
+                        <p class="st-stat-title">Urgent</p>
+                        <h3 id="st-stat-urgent">0</h3>
+                        <p class="st-stat-sub"><span class="st-green">Action</span> Need priority response</p>
+                    </div>
+
+                    <div class="st-stat-card">
+                        <p class="st-stat-title">In progress</p>
+                        <h3 id="st-stat-progress">0</h3>
+                        <p class="st-stat-sub"><span class="st-green">Action</span> Being handled</p>
+                    </div>
+
+                    <div class="st-stat-card">
+                        <p class="st-stat-title">Resolved today</p>
+                        <h3 id="st-stat-resolved">0</h3>
+                        <p class="st-stat-sub"><span class="st-green">Done</span> Customer requests closed</p>
+                    </div>
+                </section>
+
+                <!-- Search & Status Filter Pills -->
+                <div class="st-toolbar">
+                    <div class="st-search-box">
+                        <input type="text" id="st-search" placeholder="Search by name or phone...">
+                        <i class="ph ph-magnifying-glass"></i>
+                    </div>
+
+                    <div class="st-filter-pills" id="st-status-filters">
+                        <button type="button" class="st-filter-pill st-pill-blue" data-status="open">Open</button>
+                        <button type="button" class="st-filter-pill st-pill-blue" data-status="in_progress">In progress</button>
+                        <button type="button" class="st-filter-pill st-pill-green" data-status="resolved">Resolved</button>
+                    </div>
+                </div>
+
+                <!-- Support Tickets Table -->
+                <section class="st-table-card">
+                    <div class="responsive-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ticket</th>
+                                    <th>Customer</th>
+                                    <th>Category</th>
+                                    <th>Last updated</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="st-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="st-pagination" id="st-pagination"></div>
+            </section>
+        </main>
+  </div>
+
+<script src="AdminSupportTickets.js"></script>
+<script src="adminAuth.js"></script>
+</body>
+</html>
+

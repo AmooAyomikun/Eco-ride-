@@ -1,0 +1,371 @@
+/* Admin Support & Tickets page styles matching Figma Design */
+
+main.main-content {
+  padding: 22px 28px 40px !important;
+  background-color: #fafafa;
+}
+
+.st-body {
+  width: 100%;
+  height: auto;
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.st-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #9ca3af;
+}
+
+.st-breadcrumb .st-current {
+  color: #34a853;
+  font-weight: 600;
+}
+
+.st-page-header h3 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 3px;
+  letter-spacing: -0.01em;
+}
+
+.st-page-header p {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+/* 4 Equal-Height KPI Cards */
+.st-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1120px) {
+  .st-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  main.main-content {
+    padding: 16px 14px 32px !important;
+  }
+
+  .st-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.st-stat-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+
+.st-stat-title {
+  font-size: 12.5px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.st-stat-card h3 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.st-stat-sub {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.st-stat-sub .st-green {
+  color: #16a34a;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* Search & Status Filter Pills */
+.st-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.st-search-box {
+  position: relative;
+  width: 245px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.st-search-box input {
+  width: 100%;
+  height: 36px;
+  padding: 0 36px 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background-color: #ffffff;
+  font-size: 12.5px;
+  color: #111827;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+}
+
+.st-search-box input:focus {
+  border-color: #34a853;
+}
+
+.st-search-box i {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.st-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.st-filter-pill {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.st-pill-blue {
+  background-color: #e0f2fe;
+  color: #2563eb;
+}
+
+.st-pill-green {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+.st-filter-pill.active {
+  border-color: currentColor;
+  box-shadow: 0 0 0 2px rgba(52, 168, 83, 0.15);
+}
+
+/* Crisp Table Card Matching Figma */
+.st-table-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.st-table-card .responsive-table {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04) !important;
+  overflow-x: auto !important;
+  padding: 0 !important;
+}
+
+.st-table-card table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  color: #374151;
+}
+
+.st-table-card th {
+  font-weight: 500;
+  font-size: 12px;
+  color: #6b7280;
+  padding: 13px 20px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f3f5;
+  white-space: nowrap;
+}
+
+.st-table-card td {
+  padding: 14px 20px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.st-table-card tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.st-table-card tbody tr:hover {
+  background-color: #fafafa;
+}
+
+.st-table-card tbody tr.st-empty-row:hover {
+  background-color: transparent;
+}
+
+.st-ticket-id {
+  font-weight: 600;
+  color: #111827;
+}
+
+.st-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.st-prio-high { background-color: #fee2e2; color: #dc2626; }
+.st-prio-medium { background-color: #fef3c7; color: #d97706; }
+.st-prio-low { background-color: #dcfce7; color: #16a34a; }
+
+.st-status-open { background-color: #dbeafe; color: #2563eb; }
+.st-status-progress { background-color: #e0f2fe; color: #0284c7; }
+.st-status-resolved { background-color: #dcfce7; color: #16a34a; }
+
+.st-action-btn {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #111827;
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 64px;
+}
+
+.st-action-btn:hover {
+  background-color: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.st-empty-row td {
+  text-align: center;
+  color: #9ca3af;
+  padding: 48px 16px;
+  font-size: 13px;
+}
+
+.st-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.st-pagination .pagination-info {
+  font-size: 12.5px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.st-pagination .pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.st-pagination .page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-pagination .page-btn:hover:not(:disabled):not(.active) {
+  background-color: #f3f4f6;
+}
+
+.st-pagination .page-btn.active {
+  background-color: #dcfce7;
+  border-color: #bbf7d0;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.st-pagination .page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Ticket Modal */
+.st-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 600;
+}
+
+.st-modal-backdrop.open {
+  display: flex;
+}
+
+.st-modal-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  max-width: 480px;
+  width: 100%;
+  padding: 22px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
+}
+
+@media (max-width: 640px) {
+  .st-search-box {
+    width: 100%;
+  }
+}
+
